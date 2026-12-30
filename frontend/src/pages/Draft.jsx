@@ -1,7 +1,9 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { getHeroes } from "../api/heroes";
-import { chooseBotHero, evaluateTeam } from "../utils/draftAI";
+import { chooseBotHero, evaluateTeam, rankDraftCandidates } from "../utils/draftAI";
+
+const METRIC_LABELS = { meta: "Мета", synergy: "Синергия", counters: "Контрпики", roles: "Роли", positionScore: "Позиции", defense: "Защита" };
 
 const DRAFT_STAGES = [
     { type: "ban", team: "player" },
@@ -63,6 +65,8 @@ function Draft() {
 
     const [draftEnded, setDraftEnded] = useState(false);
     const [botThinking, setBotThinking] = useState(false);
+    const [showAdvice, setShowAdvice] = useState(false);
+    const botTimer = useRef(null);
 
     const [searchQuery, setSearchQuery] = useState("");
     const [selectedAttr, setSelectedAttr] = useState("all");
@@ -70,6 +74,8 @@ function Draft() {
     const [draftStats, setDraftStats] = useState(EMPTY_STATS);
     const [statsLoading, setStatsLoading] = useState(true);
     const [statsError, setStatsError] = useState(false);
+
+    useEffect(() => () => clearTimeout(botTimer.current), []);
 
     useEffect(() => {
         let cancelled = false;
@@ -136,6 +142,11 @@ function Draft() {
     }, []);
 
     const currentStage = DRAFT_STAGES[stageIndex];
+    const advice = useMemo(() => {
+        if (!showAdvice || currentStage?.team !== "player" || !heroes.length) return [];
+        return rankDraftCandidates({ heroes, playerPicks: botPicks, playerBans: botBans,
+            botPicks: playerPicks, botBans: playerBans, action: currentStage.type, stats: draftStats });
+    }, [showAdvice, currentStage, heroes, playerPicks, playerBans, botPicks, botBans, draftStats]);
 
     const getHeroImg = (hero) => {
         if (!hero || !hero.name) return null;
@@ -166,7 +177,8 @@ function Draft() {
         if (nextStage.team === "bot") {
             setBotThinking(true);
 
-            setTimeout(() => {
+            clearTimeout(botTimer.current);
+            botTimer.current = setTimeout(() => {
                 makeBotMove(
                     nextIndex,
                     pPicks,
@@ -269,6 +281,7 @@ function Draft() {
     };
 
     const resetDraft = () => {
+        clearTimeout(botTimer.current);
         setStageIndex(0);
         setPlayerPicks([]);
         setPlayerBans([]);
@@ -483,6 +496,7 @@ function Draft() {
             { label: "Синергия", value: stats.synergy },
             { label: "Контрпики", value: stats.counters },
             { label: "Баланс ролей", value: stats.roles },
+            { label: "Защита состава", value: stats.defense ?? 50 },
             { label: "Распределение позиций", value: stats.positionScore ?? 50 }
         ];
 
@@ -535,6 +549,8 @@ function Draft() {
                         </div>
                     </div>
                 ))}
+                {!!stats.defenseDetails?.threats.length && <p>Угрозы врага: {stats.defenseDetails.threats
+                    .map((t) => `${t.label} ${t.covered ? "✓" : "○"}`).join(" · ")}</p>}
             </div>
         );
     };
@@ -870,7 +886,7 @@ function Draft() {
                         }}
                     >
                         <p>
-                            Оценка учитывает мету, синергию, контрпики, общие роли и распределение по позициям.
+                            Оценка учитывает мету, синергию, контрпики, роли, позиции и защиту состава.
                         </p>
 
                         <p>
@@ -878,7 +894,7 @@ function Draft() {
                         </p>
 
                         <p>
-                            Веса модели: мета 25%, синергия 25%, контрпики 25%, роли 10%, позиции 15%.
+                            Веса модели: мета 20%, синергия 20%, контрпики 20%, роли 10%, позиции 15%, защита 15%. Оценка эвристическая.
                         </p>
                     </div>
 
@@ -909,6 +925,18 @@ function Draft() {
 
             {!draftEnded && (
                 <div>
+                    {currentStage?.team === "player" && <div className="draft-lab__panel" style={{ marginBottom: 16 }}>
+                        <button className="ui-button ui-button--secondary" aria-expanded={showAdvice} onClick={() => setShowAdvice(!showAdvice)}>
+                            {showAdvice ? "Скрыть рекомендации" : "Показать рекомендации"}
+                        </button>
+                        {showAdvice && <>
+                            <p>{currentStage.type === "ban" ? "Кого стоит забанить" : "Варианты для пика"}</p>
+                            {advice.map(({ hero, changes }) => <button key={hero.id} className="draft-lab__chip" onClick={() => handleSelectHero(hero)}>
+                                {hero.localized_name} {changes.length ? `· ${changes.map((c) => METRIC_LABELS[c.key]).join(", ")}` : ""}
+                            </button>)}
+                            <p>Рекомендации основаны на составе и доступной выборке. Оценки приблизительные.</p>
+                        </>}
+                    </div>}
                     <div
                         style={{
                             display: "flex",

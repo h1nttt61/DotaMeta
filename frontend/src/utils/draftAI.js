@@ -1,4 +1,6 @@
 
+import { evaluateDefense } from "./draftDefense.js";
+
 const ROLE_PRIORITIES = {
     Carry: 2.8,
     Support: 2.5,
@@ -160,17 +162,18 @@ function getPairKey(heroId, otherHeroId, unordered = false) {
 function buildStatsMap(stats = [], unordered = false) {
     const map = new Map();
 
-    for (const stat of stats) {
+    for (const stat of Array.isArray(stats) ? stats : []) {
+        if (!stat || !Number.isInteger(Number(stat.hero_id)) || !Number.isInteger(Number(stat.other_hero_id))) continue;
         const key = getPairKey(
             stat.hero_id,
             stat.other_hero_id,
             unordered
         );
 
-        const games = Number(stat.games) || 0;
-        const wins = Number(stat.wins) || 0;
+        const games = Number(stat.games);
+        const wins = Number(stat.wins);
 
-        if (games <= 0) continue;
+        if (!Number.isFinite(games) || !Number.isFinite(wins) || games <= 0 || wins < 0 || wins > games) continue;
 
         map.set(key, {
             games,
@@ -181,20 +184,10 @@ function buildStatsMap(stats = [], unordered = false) {
     return map;
 }
 
-function getPairImpact(stat) {
+function getPairImpact(stat, expected = 0.5) {
     if (!stat || stat.games <= 0) return 0;
 
-    const adjustedRate = (
-        stat.wins + PAIR_PRIOR_GAMES * 0.5
-    ) / (
-        stat.games + PAIR_PRIOR_GAMES
-    );
-
-    const confidence = stat.games / (
-        stat.games + PAIR_CONFIDENCE_GAMES
-    );
-
-    return (adjustedRate - 0.5) * 100 * confidence;
+    return clamp((stat.wins - stat.games * expected) / (stat.games + PAIR_PRIOR_GAMES + PAIR_CONFIDENCE_GAMES) * 100, -12, 12);
 }
 
 function getPairImpactScore(heroA, heroB, statsMap, unordered = false) {
@@ -204,7 +197,13 @@ function getPairImpactScore(heroA, heroB, statsMap, unordered = false) {
         unordered
     );
 
-    return getPairImpact(statsMap.get(key));
+    const direct = statsMap.get(key);
+    const a = getHeroMetaScore(heroA) / 100;
+    const b = getHeroMetaScore(heroB) / 100;
+    const expected = unordered ? (a + b) / 2 : 0.5 + (a - b) / 2;
+    if (direct || unordered) return getPairImpact(direct, expected);
+    const reverse = statsMap.get(getPairKey(heroB.id, heroA.id));
+    return reverse ? -getPairImpact(reverse, 1 - expected) : 0;
 }
 
 function calculateMetaScore(picks) {
@@ -334,20 +333,8 @@ function getPositionPreference(hero, position) {
     return score;
 }
 
-function getMidMatchupBonus(hero, enemyMid) {
-    if (!enemyMid) return 0;
-
-    const key = getHeroKey(hero);
-
-    if (key !== "slark") return 0;
-
-    if (enemyMid.attack_type === "Melee") return 6;
-    if (enemyMid.attack_type === "Ranged") return -1;
-
-    return 0;
-}
-
-function findBestAssignment(picks, enemyMid = null) {
+function findBestAssignment(picks) {
+    if (picks.length > 5) return { positions: [], score: 0 };
     if (!picks.length) {
         return {
             positions: [],
@@ -371,12 +358,6 @@ function findBestAssignment(picks, enemyMid = null) {
 
                 total += preference;
 
-                if (item.position === 2) {
-                    total += getMidMatchupBonus(
-                        item.hero,
-                        enemyMid
-                    );
-                }
             }
 
             if (total > bestScore) {
@@ -421,26 +402,18 @@ function findBestAssignment(picks, enemyMid = null) {
     };
 }
 
-export function assignPositions(picks = [], opponents = []) {
-    const enemyAssignment = findBestAssignment(opponents);
+export function assignPositions(picks = []) {
+    const assignment = findBestAssignment(picks);
+    return formatPositions(assignment);
+}
 
-    const enemyMid = enemyAssignment.positions.find(
-        item => item.position === 2
-    )?.hero || null;
-
-    const assignment = findBestAssignment(
-        picks,
-        enemyMid
-    );
-
+function formatPositions(assignment) {
     return assignment.positions.map(item => ({
         hero_id: item.hero.id,
         hero_name: item.hero.localized_name || item.hero.name,
         position: item.position,
         role: item.role,
-        lane_bonus: item.position === 2
-            ? getMidMatchupBonus(item.hero, enemyMid)
-            : 0
+        lane_bonus: 0
     })).sort((a, b) => a.position - b.position);
 }
 
@@ -491,7 +464,9 @@ function calculateRoleBalance(picks) {
 }
 
 const statsCache = new WeakMap();
+const EMPTY_STATS = {};
 function getStatsMaps(stats = {}) {
+    if (!stats || typeof stats !== "object") stats = EMPTY_STATS;
     if (statsCache.has(stats)) return statsCache.get(stats);
     const maps = {
         synergies: buildStatsMap(stats.synergies, true),
@@ -518,23 +493,19 @@ export function evaluateTeam(picks = [], opponents = [], stats = {}) {
     );
 
     const roles = calculateRoleBalance(picks);
+    const defense = evaluateDefense(picks, opponents);
 
-    const enemyMid = findBestAssignment(opponents)
-        .positions.find(item => item.position === 2)?.hero || null;
-
-    const assignment = findBestAssignment(
-        picks,
-        enemyMid
-    );
+    const assignment = findBestAssignment(picks);
 
     const positionScore = assignment.score;
 
     const score = clamp(
-        meta * 0.25 +
-        synergy * 0.25 +
-        counters * 0.25 +
+        meta * 0.20 +
+        synergy * 0.20 +
+        counters * 0.20 +
         roles * 0.10 +
-        positionScore * 0.15
+        positionScore * 0.15 +
+        defense.score * 0.15
     );
 
     return {
@@ -544,65 +515,47 @@ export function evaluateTeam(picks = [], opponents = [], stats = {}) {
         synergy: Math.round(synergy),
         counters: Math.round(counters),
         roles: Math.round(roles),
+        defense: Math.round(defense.score),
+        defenseDetails: defense,
         positionScore: Math.round(positionScore),
-        positions: assignPositions(picks, opponents)
+        positions: formatPositions(assignment)
     };
 }
 
-function scorePick(hero, teammates, opponents, stats) {
-    return evaluateTeam(
-        [...teammates, hero],
-        opponents,
-        stats
-    ).rawScore;
+export function rankDraftCandidates({ heroes = [], playerPicks = [], playerBans = [], botPicks = [],
+    botBans = [], action = "pick", stats = {}, limit = 3 } = {}) {
+    if (!["pick", "ban"].includes(action)) return [];
+    const target = action === "ban" ? playerPicks : botPicks;
+    const opponents = action === "ban" ? botPicks : playerPicks;
+    if (target.length >= 5) return [];
+    const used = new Set([...playerPicks, ...playerBans, ...botPicks, ...botBans].map((h) => Number(h.id)));
+    const baseline = evaluateTeam(target, opponents, stats);
+    const metrics = ["meta", "synergy", "counters", "roles", "positionScore", "defense"];
+    return heroes.filter((hero) => hero && Number.isInteger(Number(hero.id)) && !used.has(Number(hero.id)))
+        .map((hero) => {
+            const result = evaluateTeam([...target, hero], opponents, stats);
+            const changes = metrics.map((key) => ({ key, delta: result[key] - baseline[key] }))
+                .filter((item) => item.delta > 0).sort((a, b) => b.delta - a.delta).slice(0, 3);
+            return { hero, score: result.rawScore, changes };
+        })
+        .sort((a, b) => b.score - a.score || Number(a.hero.id) - Number(b.hero.id))
+        .slice(0, Math.max(0, limit));
 }
 
-function scoreBan(hero, playerPicks, botPicks, stats) {
-    return evaluateTeam(
-        [...playerPicks, hero],
-        botPicks,
-        stats
-    ).rawScore;
-}
-
-export function chooseBotHero({
-                                  heroes,
-                                  playerPicks = [],
-                                  playerBans = [],
-                                  botPicks = [],
-                                  botBans = [],
-                                  action,
-                                  stats = {}
-                              }) {
-    const usedIds = new Set(
-        [
-            ...playerPicks,
-            ...playerBans,
-            ...botPicks,
-            ...botBans
-        ].map(hero => Number(hero.id))
-    );
-
-    const availableHeroes = heroes.filter(
-        hero => !usedIds.has(Number(hero.id))
-    );
-
-    if (!availableHeroes.length) return null;
-
-    const isBan = action === "ban";
-
-    const candidates = availableHeroes.map(hero => {
-        const score = isBan
-            ? scoreBan(hero, playerPicks, botPicks, stats)
-            : scorePick(hero, botPicks, playerPicks, stats);
-
-        return {
-            hero,
-            score
-        };
+export function chooseBotHero(options = {}) {
+    const candidates = rankDraftCandidates({ ...options, limit: 12 });
+    if (!candidates.length || options.action !== "pick" || (options.botPicks || []).length >= 4) {
+        return candidates[0]?.hero || null;
+    }
+    // Compare a small shortlist of possible next picks to avoid filling a position too early.
+    const picks = options.botPicks || [];
+    const opponents = options.playerPicks || [];
+    const planned = candidates.slice(0, 6).map((candidate) => {
+        const nextScores = candidates.filter((next) => next.hero.id !== candidate.hero.id)
+            .map((next) => evaluateTeam([...picks, candidate.hero, next.hero], opponents, options.stats).rawScore);
+        const future = nextScores.length ? Math.max(...nextScores) : candidate.score;
+        return { hero: candidate.hero, score: candidate.score * 0.75 + future * 0.25 };
     });
-
-    candidates.sort((a, b) => b.score - a.score);
-
-    return candidates[0].hero;
+    planned.sort((a, b) => b.score - a.score || Number(a.hero.id) - Number(b.hero.id));
+    return planned[0].hero;
 }

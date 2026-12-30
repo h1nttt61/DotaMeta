@@ -21,9 +21,13 @@ Rails.application.routes.draw do
     get "regional-leaderboard", to: "regional_leaderboards#index"
     get "regional-players/:player_key", to: "regional_players#show"
     get "draft/pro-stats", to: "draft#pro_stats"
+    get "daily-quiz", to: "daily_quiz#show"
+    post "daily-quiz/hint", to: "daily_quiz#hint"
+    post "daily-quiz/guess", to: "daily_quiz#guess"
+    get "daily-quiz/leaderboard", to: "daily_quiz#leaderboard"
     resources :favorites, only: [ :index, :create, :destroy ]
   end
 
   # React Router routes. Keep API and authentication errors as 404s.
-  get "*path", to: "home#index", constraints: ->(request) { request.path.match?(%r{\A/(heroes|meta|matches|draft|draft-lab|register|login|profile|leaderboard|teams|regional-players)(/[^/.]+)?\z}) }
+  get "*path", to: "home#index", constraints: ->(request) { request.path.match?(%r{\A/(heroes|meta|matches|draft|draft-lab|daily-quiz|register|login|profile|leaderboard|teams|regional-players)(/[^/.]+)?\z}) }
 end

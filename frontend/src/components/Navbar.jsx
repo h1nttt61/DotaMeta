@@ -69,6 +69,7 @@ function Navbar() {
                 <Link to="/matches">Матчи</Link>
                 <Link to="/draft">Драфтер</Link>
                 <Link to="/draft-lab">Лаборатория</Link>
+                <Link to="/daily-quiz">Угадай героя</Link>
                 <Link to="/leaderboard">Лидерборд</Link>
             </div>
 

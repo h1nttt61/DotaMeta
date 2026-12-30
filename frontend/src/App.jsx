@@ -1,4 +1,5 @@
 import DraftLab from "./pages/DraftLab";
+import DailyQuiz from "./pages/DailyQuiz";
 import "./pages/DraftLab.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
@@ -28,6 +29,7 @@ function App() {
                     <Route path="/matches" element={<Matches />} />
                     <Route path="/draft" element={<Draft />} />
                     <Route path="/draft-lab" element={<DraftLab />} />
+                    <Route path="/daily-quiz" element={<DailyQuiz />} />
                     <Route path="/register" element={<Register />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/profile" element={<Profile />} />

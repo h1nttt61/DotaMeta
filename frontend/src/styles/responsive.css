@@ -1,0 +1,171 @@
+/* =========================
+   RESPONSIVE
+   ========================= */
+
+@media (max-width: 1100px) {
+    .navbar {
+        padding: 0 24px;
+    }
+
+    .hero {
+        padding: 70px 6%;
+    }
+
+    .hero__visual {
+        right: -220px;
+
+        opacity: 0.65;
+    }
+
+    .hero__content {
+        max-width: 600px;
+    }
+}
+
+@media (max-width: 800px) {
+    .navbar {
+        height: auto;
+        min-height: 72px;
+
+        flex-wrap: wrap;
+
+        gap: 14px;
+
+        padding: 14px 20px;
+    }
+
+    .navbar__links {
+        order: 3;
+
+        width: 100%;
+
+        justify-content: center;
+
+        padding-bottom: 4px;
+
+        gap: 20px;
+    }
+
+    .navbar__actions {
+        margin-left: auto;
+    }
+
+    .hero {
+        min-height: 650px;
+
+        padding: 70px 24px;
+    }
+
+    .hero__content {
+        max-width: 100%;
+    }
+
+    .hero h1 {
+        font-size: clamp(48px, 13vw, 70px);
+    }
+
+    .hero p {
+        max-width: 500px;
+
+        font-size: 16px;
+    }
+
+    .hero__visual {
+        right: -300px;
+        top: 54%;
+
+        opacity: 0.42;
+    }
+
+    .heroes-page {
+        padding: 48px 24px;
+    }
+
+    .heroes-page__header h1 {
+        font-size: 44px;
+    }
+}
+
+@media (max-width: 560px) {
+    .navbar__user {
+        display: none;
+    }
+
+    .navbar__steam {
+        display: none;
+    }
+
+    .navbar__links {
+        gap: 14px;
+    }
+
+    .navbar__links a {
+        font-size: 13px;
+    }
+
+    .hero {
+        min-height: 620px;
+
+        padding: 60px 20px;
+    }
+
+    .hero__actions {
+        flex-direction: column;
+        align-items: stretch;
+
+        max-width: 260px;
+    }
+
+    .hero__actions .ui-button {
+        width: 100%;
+    }
+
+    .hero__patch {
+        margin-top: 34px;
+    }
+
+    .hero__visual {
+        right: -380px;
+
+        opacity: 0.28;
+    }
+
+    .heroes-page {
+        padding: 40px 18px;
+    }
+
+    .heroes-page__header h1 {
+        font-size: 38px;
+    }
+
+    .heroes-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .auth-card {
+        padding: 28px 22px;
+    }
+
+    .theme-toggle {
+        width: 40px;
+        height: 40px;
+    }
+}
+.requiem-effect {
+    position: absolute;
+
+    inset: 0;
+
+    z-index: 10;
+
+    overflow: hidden;
+
+    pointer-events: none;
+
+    opacity: 0;
+}
+
+
+.requiem-effect--active {
+    opacity: 1;
+}

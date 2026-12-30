@@ -10,9 +10,36 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_30_120300) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_130000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "daily_quiz_puzzles", force: :cascade do |t|
+    t.date "puzzle_date", null: false
+    t.integer "hero_id", null: false
+    t.string "hero_name", null: false
+    t.jsonb "clues", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["puzzle_date"], name: "index_daily_quiz_puzzles_on_puzzle_date", unique: true
+  end
+
+  create_table "daily_quiz_rounds", force: :cascade do |t|
+    t.bigint "user_id", null: false
+    t.bigint "daily_quiz_puzzle_id", null: false
+    t.integer "hints_used", default: 0, null: false
+    t.jsonb "guesses", default: [], null: false
+    t.string "status", default: "playing", null: false
+    t.integer "points", default: 0, null: false
+    t.datetime "completed_at"
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["user_id", "daily_quiz_puzzle_id"], name: "index_daily_quiz_rounds_on_user_and_puzzle", unique: true
+    t.index ["user_id"], name: "index_daily_quiz_rounds_on_user_id"
+    t.check_constraint "hints_used >= 0 AND hints_used <= 3", name: "daily_quiz_hints_range"
+    t.check_constraint "points >= 0 AND points <= 100", name: "daily_quiz_points_range"
+    t.check_constraint "status::text = ANY (ARRAY['playing'::character varying, 'won'::character varying, 'lost'::character varying]::text[])", name: "daily_quiz_status"
+  end
 
   create_table "draft_hero_pair_stats", force: :cascade do |t|
     t.datetime "collected_at", null: false
@@ -30,10 +57,10 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120300) do
   end
 
   create_table "draft_snapshots", force: :cascade do |t|
-    t.datetime "collected_at", null: false
-    t.datetime "created_at", null: false
     t.string "name", null: false
     t.jsonb "payload", default: {}, null: false
+    t.datetime "collected_at", null: false
+    t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.index ["name"], name: "index_draft_snapshots_on_name", unique: true
   end
@@ -78,9 +105,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120300) do
 
   create_table "solid_cable_messages", force: :cascade do |t|
     t.binary "channel", null: false
-    t.bigint "channel_hash", null: false
-    t.datetime "created_at", null: false
     t.binary "payload", null: false
+    t.datetime "created_at", null: false
+    t.bigint "channel_hash", null: false
     t.index ["channel"], name: "index_solid_cable_messages_on_channel"
     t.index ["channel_hash"], name: "index_solid_cable_messages_on_channel_hash"
     t.index ["created_at"], name: "index_solid_cable_messages_on_created_at"
@@ -110,6 +137,8 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_30_120300) do
     t.index ["steam_id"], name: "index_users_on_steam_id", unique: true, where: "((steam_id IS NOT NULL) AND ((steam_id)::text <> ''::text))"
   end
 
+  add_foreign_key "daily_quiz_rounds", "daily_quiz_puzzles"
+  add_foreign_key "daily_quiz_rounds", "users"
   add_foreign_key "hero_stats", "heroes"
   add_foreign_key "user_favorites", "users"
 end

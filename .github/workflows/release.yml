@@ -28,6 +28,6 @@ jobs:
           TAG: ${{ github.ref_name }}
         run: |
           [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[A-Za-z0-9.-]+)?$ ]] || { echo "Invalid release tag"; exit 1; }
-          image="ghcr.io/${REPOSITORY,,}:${TAG}"
-          docker build -t "$image" .
+          image="ghcr.io/${REPOSITORY,,}-app:${TAG}"
+          docker build --label "org.opencontainers.image.source=https://github.com/$REPOSITORY" --label "org.opencontainers.image.version=$TAG" -t "$image" .
           docker push "$image"

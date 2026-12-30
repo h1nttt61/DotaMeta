@@ -38,7 +38,7 @@ The included Compose configuration runs PostgreSQL, Rails, a six-hour refresh lo
 
 The app runs database preparation on startup. Back up the PostgreSQL volume and test restores before upgrading. Existing databases with duplicate Steam IDs or duplicate favorites must be reviewed before applying the new unique indexes. Migrations deliberately do not delete duplicate records.
 
-GitHub Actions runs Ruby, security, frontend and build checks on pushes and pull requests. A version tag matching `v*` publishes a container image to GHCR. To use it, set `DOTAMETA_IMAGE` in the server environment and run `docker compose pull && docker compose up -d --no-build`. Configure registry access if the package is private. Publishing an image does not automatically change a running server.
+GitHub Actions runs Ruby, security, frontend and build checks on pushes and pull requests. A version tag matching `v*` publishes a container image to GHCR with an `-app` suffix on the repository name. To use it, set `DOTAMETA_IMAGE` in the server environment and run `docker compose pull && docker compose up -d --no-build`. Configure registry access if the package is private. Publishing an image does not automatically change a running server.
 
 ## Security and configuration
 

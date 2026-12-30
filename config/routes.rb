@@ -7,6 +7,7 @@ Rails.application.routes.draw do
   get "/auth/failure", to: "steam_auth#failure"
 
   namespace :api do
+    get "meta/patch", to: "meta#patch"
     get "heroes", to: "heroes#index"
     get "heroes/:id/builds", to: "heroes#builds", constraints: { id: /\d+/ }
     get "csrf", to: "csrf#show"

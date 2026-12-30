@@ -1,4 +1,5 @@
 import Button from "./Button";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 
 import { useTheme } from "../context/ThemeContext";
@@ -7,6 +8,15 @@ import shadowFiendLight from "../assets/sf-light.jpg";
 
 
 function HeroSection() {
+    const [patch, setPatch] = useState(null);
+    useEffect(() => {
+        const controller = new AbortController();
+        fetch("/api/meta/patch", { signal: controller.signal })
+            .then(response => response.ok ? response.json() : null)
+            .then(data => { if (data?.patch) setPatch(data.patch); })
+            .catch(() => {});
+        return () => controller.abort();
+    }, []);
     const {
         theme,
         isTransitioning,
@@ -108,17 +118,17 @@ function HeroSection() {
                 </div>
 
 
-                <div className="hero__patch">
+                {patch && <div className="hero__patch">
 
                     <span>
                         CURRENT PATCH
                     </span>
 
                     <strong>
-                        7.41f
+                        {patch}
                     </strong>
 
-                </div>
+                </div>}
 
             </div>
 

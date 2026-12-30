@@ -41,6 +41,8 @@ The signed-in profile and the Matches page show the linked Steam account's pagin
 
 Regional leaderboards provide names and team IDs without account IDs. The regional profile searches OpenDota for candidate accounts and marks a unique nickname and team match when available. Choose a candidate to open their statistics and history. Names alone cannot establish identity.
 
+The player comparison page at `/compare` accepts Account IDs or Steam64 IDs and compares the last 20 public matches. Frontend routes load on demand and the hero catalog is shared between views for five minutes.
+
 ## Deployment
 
 The included Compose configuration runs PostgreSQL, Rails, a six-hour refresh loop and Caddy for HTTPS. Point a DNS record at the server and make ports 80 and 443 reachable. Docker Compose v2 is required.

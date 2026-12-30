@@ -25,6 +25,7 @@ function PlayerContent({ accountId }) {
     if (!player) return <main className="player-profile-message">Загрузка профиля...</main>;
     return <main className="player-profile">
         <Link to="/leaderboard" className="profile-back">← Назад к рейтингу</Link>
+        <Link to={`/compare?a=${accountId}`} className="profile-back">Сравнить игрока →</Link>
         <section className="profile-card">
             <div className="profile-main">
                 {player.avatar && <img className="profile-avatar" src={player.avatar} alt="" />}

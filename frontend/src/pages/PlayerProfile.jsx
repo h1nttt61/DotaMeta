@@ -31,10 +31,10 @@ function PlayerProfile() {
         async function loadProfile() {
             try {
                 const [profileResponse, heroesResponse] = await Promise.all([
-                    fetch(`http://localhost:3000/api/players/${accountId}`, {
+                    fetch(`/api/players/${accountId}`, {
                         credentials: "include",
                     }),
-                    fetch("http://localhost:3000/api/heroes", {
+                    fetch("/api/heroes", {
                         credentials: "include",
                     }),
                 ]);

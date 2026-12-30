@@ -18,7 +18,7 @@ function RegionalPlayerProfile() {
 
             try {
                 const response = await fetch(
-                    `http://localhost:3000/api/regional-players/${playerKey}`,
+                    `/api/regional-players/${playerKey}`,
                     { credentials: "include" }
                 );
 

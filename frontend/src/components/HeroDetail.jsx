@@ -10,7 +10,7 @@ function HeroDetail({ heroId, role, onBack }) {
             setLoading(true);
             try {
                 const [heroesRes, itemsConstantsRes, popularityRes] = await Promise.all([
-                    fetch("http://localhost:3000/api/heroes"),
+                    fetch("/api/heroes"),
                     fetch("https://api.opendota.com/api/constants/items"),
                     fetch(`https://api.opendota.com/api/heroes/${heroId}/itemPopularity`)
                 ]);
@@ -83,7 +83,7 @@ function HeroDetail({ heroId, role, onBack }) {
     if (loading) return <p style={{ color: "var(--text-secondary)", padding: "40px" }}>Загрузка профиля героя и предметов...</p>;
     if (!hero) return <p style={{ color: "var(--text-secondary)", padding: "40px" }}>Герой не найден</p>;
 
-    const winRate = hero["7_pick"] > 0 ? ((hero["7_win"] / hero["7_pick"]) * 100).toFixed(1) : "—";
+    const winRate = hero["pub_pick"] > 0 ? ((hero["pub_win"] / hero["pub_pick"]) * 100).toFixed(1) : "—";
 
     const renderItemGroup = (title, itemList) => {
         if (!itemList || itemList.length === 0) return null;

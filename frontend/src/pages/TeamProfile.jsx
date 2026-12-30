@@ -16,7 +16,7 @@ function TeamProfile() {
         async function loadTeam() {
             try {
                 const response = await fetch(
-                    `http://localhost:3000/api/teams/${teamId}`,
+                    `/api/teams/${teamId}`,
                     { credentials: "include" }
                 );
 

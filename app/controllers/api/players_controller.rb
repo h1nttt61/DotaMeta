@@ -18,8 +18,7 @@ module Api
       )
 
       render json: {
-        error: "Не удалось загрузить профиль игрока",
-        details: e.message
+        error: "Не удалось загрузить профиль игрока"
       }, status: :service_unavailable
     end
   end

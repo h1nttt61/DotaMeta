@@ -10,9 +10,33 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_30_205348) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_30_120300) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
+
+  create_table "draft_hero_pair_stats", force: :cascade do |t|
+    t.datetime "collected_at", null: false
+    t.datetime "created_at", null: false
+    t.integer "games", default: 0, null: false
+    t.integer "hero_id", null: false
+    t.string "kind", null: false
+    t.integer "other_hero_id", null: false
+    t.string "patch"
+    t.string "source", default: "pro", null: false
+    t.datetime "updated_at", null: false
+    t.integer "wins", default: 0, null: false
+    t.index ["kind", "hero_id", "other_hero_id", "source", "patch"], name: "idx_draft_hero_pair_stats_unique", unique: true
+    t.index ["kind", "hero_id"], name: "index_draft_hero_pair_stats_on_kind_and_hero_id"
+  end
+
+  create_table "draft_snapshots", force: :cascade do |t|
+    t.datetime "collected_at", null: false
+    t.datetime "created_at", null: false
+    t.string "name", null: false
+    t.jsonb "payload", default: {}, null: false
+    t.datetime "updated_at", null: false
+    t.index ["name"], name: "index_draft_snapshots_on_name", unique: true
+  end
 
   create_table "hero_stats", force: :cascade do |t|
     t.datetime "created_at", null: false
@@ -25,7 +49,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_205348) do
     t.index ["hero_id"], name: "index_hero_stats_on_hero_id"
   end
 
-  create_table "heros", force: :cascade do |t|
+  create_table "heroes", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.string "localized_name"
     t.string "name"
@@ -52,11 +76,22 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_205348) do
     t.index ["region", "team_id"], name: "index_regional_players_on_region_and_team_id"
   end
 
+  create_table "solid_cable_messages", force: :cascade do |t|
+    t.binary "channel", null: false
+    t.bigint "channel_hash", null: false
+    t.datetime "created_at", null: false
+    t.binary "payload", null: false
+    t.index ["channel"], name: "index_solid_cable_messages_on_channel"
+    t.index ["channel_hash"], name: "index_solid_cable_messages_on_channel_hash"
+    t.index ["created_at"], name: "index_solid_cable_messages_on_created_at"
+  end
+
   create_table "user_favorites", force: :cascade do |t|
     t.datetime "created_at", null: false
     t.integer "hero_id"
     t.datetime "updated_at", null: false
     t.bigint "user_id", null: false
+    t.index ["user_id", "hero_id"], name: "index_user_favorites_on_user_id_and_hero_id", unique: true
     t.index ["user_id"], name: "index_user_favorites_on_user_id"
   end
 
@@ -72,8 +107,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_30_205348) do
     t.string "username"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["reset_password_token"], name: "index_users_on_reset_password_token", unique: true
+    t.index ["steam_id"], name: "index_users_on_steam_id", unique: true, where: "((steam_id IS NOT NULL) AND ((steam_id)::text <> ''::text))"
   end
 
-  add_foreign_key "hero_stats", "heros"
+  add_foreign_key "hero_stats", "heroes"
   add_foreign_key "user_favorites", "users"
 end

@@ -20,7 +20,7 @@ function Navbar() {
     async function connectSteam() {
         try {
             const response = await fetch(
-                "http://localhost:3000/api/csrf",
+                "/api/csrf",
                 {
                     method: "GET",
                     credentials: "include",
@@ -38,7 +38,7 @@ function Navbar() {
 
             const form = document.createElement("form");
             form.method = "POST";
-            form.action = "http://localhost:3000/auth/steam";
+            form.action = "/auth/steam";
 
             const token = document.createElement("input");
             token.type = "hidden";
@@ -68,6 +68,7 @@ function Navbar() {
                 <Link to="/heroes">Герои</Link>
                 <Link to="/matches">Матчи</Link>
                 <Link to="/draft">Драфтер</Link>
+                <Link to="/draft-lab">Лаборатория</Link>
                 <Link to="/leaderboard">Лидерборд</Link>
             </div>
 

@@ -1,4 +1,5 @@
 class Hero < ApplicationRecord
+  self.table_name = "heroes"
   has_many :hero_stats,
            dependent: :destroy
 

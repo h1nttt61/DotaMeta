@@ -55,7 +55,7 @@ group :development, :test do
 
   # Static analysis for security vulnerabilities [https://brakemanscanner.org/]
   # 8.1.1 fails to load its processor on the Windows development environment.
-  gem "brakeman", "= 8.0.6", require: false
+  gem "brakeman", "8.1.1", require: false
 
   # Omakase Ruby styling [https://github.com/rails/rubocop-rails-omakase/]
   gem "rubocop-rails-omakase", require: false

@@ -2,6 +2,8 @@ import Button from "./Button";
 import { Link } from "react-router-dom";
 
 import { useTheme } from "../context/ThemeContext";
+import shadowFiendDark from "../assets/sf.jpg";
+import shadowFiendLight from "../assets/sf-light.jpg";
 
 
 function HeroSection() {
@@ -128,7 +130,7 @@ function HeroSection() {
 
 
                 <img
-                    src="/images/sf.jpg"
+                    src={shadowFiendDark}
                     alt="Shadow Fiend Dark"
                     className={`
                         hero__image
@@ -142,7 +144,7 @@ function HeroSection() {
                 />
 
                 <img
-                    src="/images/sf-light.jpg"
+                    src={shadowFiendLight}
                     alt="Shadow Fiend Light"
                     className={`
                         hero__image

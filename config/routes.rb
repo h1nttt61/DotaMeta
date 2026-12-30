@@ -2,7 +2,8 @@ Rails.application.routes.draw do
   root "home#index"
   get "up" => "rails/health#show", as: :rails_health_check
   devise_for :users, skip: :all
-  match "/auth/steam/callback", to: "steam_auth#callback", via: [ :get, :post ]
+  post "/auth/steam", to: "steam_auth#start"
+  get "/auth/steam/callback", to: "steam_auth#callback"
   get "/auth/failure", to: "steam_auth#failure"
 
   namespace :api do

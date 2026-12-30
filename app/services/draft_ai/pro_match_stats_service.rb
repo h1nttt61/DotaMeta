@@ -17,6 +17,8 @@ class DraftAi::ProMatchStatsService
       synergies = Hash.new { |h, k| h[k] = { games: 0, wins: 0 } }
       counters = Hash.new { |h, k| h[k] = { games: 0, wins: 0 } }
       positions = Hash.new { |h, k| h[k] = { games: 0, wins: 0 } }
+      heroes = Hash.new { |h, k| h[k] = { games: 0, wins: 0, bans: 0 } }
+      ban_matches = 0
       position_matches = 0
       builds = nil
       patch = nil
@@ -34,6 +36,20 @@ class DraftAi::ProMatchStatsService
         radiant, dire = players.partition { |p| p.key?("isRadiant") ? p["isRadiant"] == true : p["player_slot"].to_i < 128 }
         next unless radiant.size == 5 && dire.size == 5
         win = match["radiant_win"]
+        [ [ radiant, win ], [ dire, !win ] ].each do |team, won|
+          team.each do |player|
+            stats = heroes[player["hero_id"].to_i]
+            stats[:games] += 1
+            stats[:wins] += 1 if won
+          end
+        end
+        if match["picks_bans"].is_a?(Array) && match["picks_bans"].any?
+          ban_matches += 1
+          match["picks_bans"].each do |entry|
+            id = entry["hero_id"].to_i
+            heroes[id][:bans] += 1 if id.positive? && entry["is_pick"] == false
+          end
+        end
         record_pairs(synergies, radiant, win)
         record_pairs(synergies, dire, !win)
         record_counters(counters, radiant, dire, win)
@@ -52,6 +68,8 @@ class DraftAi::ProMatchStatsService
 
       raise "Insufficient valid matches; existing snapshot preserved" if analyzed.zero?
       payload = { matches_requested: MATCH_LIMIT, matches_analyzed: analyzed, current_patch: patch,
+                  ban_matches: ban_matches,
+                  hero_stats: heroes.map { |hero, stats| stats.merge(hero_id: hero) },
                   position_matches: position_matches,
                   position_stats: positions.map { |(hero, position), stats| stats.merge(hero_id: hero, position: position) },
                   sample_scope: "recent_professional_matches", synergies: format_stats(synergies), counters: format_stats(counters) }

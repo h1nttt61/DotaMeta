@@ -13,6 +13,7 @@ const REGIONS = [
 function Leaderboard() {
     const [activeTab, setActiveTab] = useState("players");
     const [activeRegion, setActiveRegion] = useState("europe");
+    const [visiblePlayers, setVisiblePlayers] = useState(100);
 
     const [teams, setTeams] = useState([]);
     const [regionalPlayers, setRegionalPlayers] = useState([]);
@@ -140,7 +141,7 @@ function Leaderboard() {
                         <button
                             key={region.id}
                             className={`leaderboard-tab ${activeRegion === region.id ? "active" : ""}`}
-                            onClick={() => setActiveRegion(region.id)}
+                            onClick={() => { setActiveRegion(region.id); setVisiblePlayers(100); }}
                         >
                             {region.flag} {region.name}
                         </button>
@@ -190,7 +191,7 @@ function Leaderboard() {
                                 </thead>
 
                                 <tbody>
-                                {regionalPlayers.map((player, index) => {
+                                {regionalPlayers.slice(0, visiblePlayers).map((player, index) => {
                                     const playerKey = player.player_key;
 
                                     return (
@@ -234,6 +235,8 @@ function Leaderboard() {
                                 })}
                                 </tbody>
                             </table>
+                            {regionalPlayers.length > visiblePlayers && <button className="ui-button ui-button--secondary"
+                                onClick={() => setVisiblePlayers(n => n + 100)}>Показать ещё</button>}
                         </div>
                     )
                 ) : loadingTeams ? (

@@ -42,6 +42,7 @@ RSpec.describe "Heroes API", type: :request do
   end
 
   it "returns only the requested hero and position build" do
+    allow(HeroBuildFallback).to receive(:call).and_return(nil)
     DraftSnapshot.create!(name: "builds", collected_at: Time.current, payload: { patch: 61, builds: [
       { hero_id: 86, position: 2, games: 3, items: [] }, { hero_id: 86, position: 4, games: 5, items: [] }
     ] })

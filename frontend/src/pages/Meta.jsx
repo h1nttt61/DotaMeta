@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { apiRequest } from "../api/auth";
 import { getHeroes } from "../api/heroes";
 import HeroDetail from "../components/HeroDetail";
-import { buildMetaRows, buildPositionRows, META_SCOPES } from "../utils/metaStats";
+import { buildMetaRows, buildPositionRows, buildProRows, META_SCOPES } from "../utils/metaStats";
 import "./Meta.css";
 
 const ROLES = ["Все роли", "1 — Carry", "2 — Mid", "3 — Offlane", "4 — Soft Support", "5 — Hard Support"];
@@ -26,6 +26,7 @@ function Trend({ days, change }) {
 export default function Meta() {
     const [heroes, setHeroes] = useState([]);
     const [patch, setPatch] = useState(null);
+    const [collectedAt, setCollectedAt] = useState(null);
     const [snapshot, setSnapshot] = useState(null);
     const [favorites, setFavorites] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -50,6 +51,7 @@ export default function Meta() {
                 if (!active) return;
                 setHeroes(data.heroes || []);
                 setPatch(data.patch);
+                setCollectedAt(data.collected_at);
             } catch (e) {
                 if (active) setError(e.message || "Не удалось загрузить мету");
             } finally {
@@ -65,7 +67,8 @@ export default function Meta() {
     }, [retry]);
 
     const byPosition = scope === "pro" && role > 0;
-    const allRows = useMemo(() => byPosition ? buildPositionRows(heroes, snapshot, role) : buildMetaRows(heroes, scope),
+    const allRows = useMemo(() => byPosition ? buildPositionRows(heroes, snapshot, role) :
+        scope === "pro" ? buildProRows(heroes, snapshot) : buildMetaRows(heroes, scope),
         [heroes, scope, byPosition, snapshot, role]);
     const rows = useMemo(() => {
         const search = query.trim().toLowerCase();
@@ -95,7 +98,8 @@ export default function Meta() {
             setFavorites((old) => exists ? old.filter((n) => n !== id) : [...old, id]);
         } catch { setNotice("Не удалось изменить избранное. Проверьте вход в аккаунт."); }
     }
-    if (selected) return <HeroDetail heroId={selected} role={role} onBack={() => setSelected(null)} />;
+    if (selected) return <HeroDetail heroId={selected} role={role} onBack={() => setSelected(null)}
+        metaRow={allRows.find(hero => hero.id === selected)} metaHeroes={heroes} snapshot={snapshot} onSelectHero={setSelected} />;
     const header = (label, key) => <th scope="col" aria-sort={sort === key ? (descending ? "descending" : "ascending") : "none"}>
         <button className="meta-sort" onClick={() => changeSort(key)}>{label} {sort === key ? (descending ? "↓" : "↑") : "↕"}</button>
     </th>;
@@ -104,7 +108,8 @@ export default function Meta() {
         <div className="heroes-page__header">
             <span className="hero__eyebrow">DOTA 2 · META</span>
             <h1>Мета героев {patch && <span className="meta-patch">Патч {patch}</span>}</h1>
-            <p>Пики, победы и динамика по данным OpenDota.</p>
+            <p>Пики, победы и динамика по данным OpenDota.
+                {collectedAt && ` Публичная статистика обновлена ${new Date(collectedAt).toLocaleString("ru-RU")}.`}</p>
         </div>
         <div className="meta-controls">
             <label>Выборка<select value={scope} onChange={(e) => setScope(e.target.value)}>
@@ -120,7 +125,8 @@ export default function Meta() {
                 onClick={() => setRole(i)}>{name}</button>)}</div>
         <p className="meta-note">{byPosition
             ? `Позиции оценены по линиям и добитым крипам на 10-й минуте. Про-матчей с оценкой позиций: ${format(snapshot?.position_matches ?? 0)}.`
-            : "Роль фильтрует подходящих героев. Общие показатели OpenDota учитывают все позиции и последние 7 дней."}</p>
+            : scope === "pro" ? `Выборка последних про-матчей одного патча: ${format(snapshot?.matches_analyzed ?? 0)}. Баны доступны для ${format(snapshot?.ban_matches ?? 0)} матчей.`
+                : "Роль фильтрует подходящих героев. Общие показатели OpenDota учитывают все позиции и последние 7 дней."}</p>
         {notice && <p role="alert" className="auth-error">{notice}</p>}
         {loading && <p role="status">Загрузка меты…</p>}
         {error && <div role="alert"><p>{error}</p><button className="ui-button" onClick={() => setRetry(retry + 1)}>Повторить</button></div>}

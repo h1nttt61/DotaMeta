@@ -25,7 +25,8 @@ class Api::HeroesController < Api::BaseController
     groups = Array(snapshot&.[]("hero_builds"))
     position = requested&.to_i || groups.max_by { |row| row["games"] }&.dig("position")
     group = groups.find { |row| row["position"] == position }
+    fallback = HeroBuildFallback.call(hero_id) if group.blank? || group["items"].blank?
     render json: { position: position, positions: groups.map { |row| { position: row["position"], games: row["games"] } },
-                   build: group, patch: snapshot&.[]("build_patch"), collected_at: snapshot&.collected_at }
+                   build: group, fallback: fallback, patch: snapshot&.[]("build_patch"), collected_at: snapshot&.collected_at }
   end
 end

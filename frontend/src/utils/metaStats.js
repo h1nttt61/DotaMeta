@@ -55,3 +55,32 @@ export function buildPositionRows(heroes, snapshot, position) {
         pro_win: stats.get(hero.id)?.wins || 0 }));
     return buildMetaRows(source, "pro").map((row) => ({ ...row, pickRate: row.pickRate == null ? null : row.pickRate / 10, bans: null }));
 }
+
+export function buildProRows(heroes, snapshot) {
+    const stats = new Map((snapshot?.hero_stats || []).map(row => [row.hero_id, row]));
+    // Older snapshots record each match once per opposing hero (five times).
+    if (!snapshot?.hero_stats) {
+        for (const row of snapshot?.counters || []) {
+            const current = stats.get(row.hero_id) || { games: 0, wins: 0 };
+            current.games += row.games;
+            current.wins += row.wins;
+            stats.set(row.hero_id, current);
+        }
+        for (const row of stats.values()) { row.games /= 5; row.wins /= 5; }
+    }
+    const source = heroes.map(hero => {
+        const row = stats.get(hero.id);
+        return { ...hero, pro_pick: row?.games || 0, pro_win: row?.wins || 0,
+            pro_ban: snapshot?.ban_matches ? (row?.bans || 0) : null };
+    });
+    return buildMetaRows(source, "pro");
+}
+
+export function heroMatchups(heroId, counters = []) {
+    const rows = counters.filter(row => row.hero_id === heroId && row.games >= 5 && row.wins <= row.games)
+        .map(row => ({ ...row, rate: 100 * row.wins / row.games, adjusted: (row.wins + 10) / (row.games + 20) }));
+    return {
+        favorable: [...rows].sort((a, b) => b.adjusted - a.adjusted || b.games - a.games).slice(0, 5),
+        difficult: [...rows].sort((a, b) => a.adjusted - b.adjusted || b.games - a.games).slice(0, 5)
+    };
+}

@@ -2,27 +2,28 @@
 
 Rails 8, PostgreSQL and React application for Dota 2 statistics and drafting.
 
-## Local development
+## Local development with Docker
 
-Requirements include Ruby 3.4.13, PostgreSQL and Node.js 24.
-
-```sh
-bundle install
-cd frontend && npm ci && cd ..
-# Set DB_HOST, DB_USER and DB_PASSWORD if needed.
-bundle exec rails db:prepare
-bundle exec rails server
-```
-
-In a second terminal run `cd frontend && npm run dev` and open the Vite URL. Vite proxies API, Steam authentication and WebSocket requests to Rails.
+Install Docker with Compose v2, then run one command from the repository root.
 
 ```sh
-RAILS_ENV=test bundle exec rails db:prepare
-bundle exec rspec
-bundle exec rubocop
-bundle exec brakeman --no-pager
-cd frontend && npm test && npm run lint && npm run build
+docker compose -f compose.local.yaml up --build -d
 ```
+
+Open http://localhost:3000. The image builds the React app and serves it through Rails. PostgreSQL and the background statistics refresh run in Compose. Local credentials in this file are for loopback development only.
+
+```sh
+docker compose -f compose.local.yaml logs -f app draft-refresh
+docker compose -f compose.local.yaml down
+```
+
+Use the production configuration below for an internet-facing server. Native Ruby and Vite development remains available for contributors who need hot reload.
+
+## Hero item builds
+
+Open a hero in Meta and select a position. Builds use completed items from parsed professional matches, with positions estimated from lanes and last hits. Components and consumables are filtered out. Each item shows its observed purchase frequency and median purchase time. This is a sample of purchases, not a guaranteed build order.
+
+The background refresh accumulates up to 500 distinct matches of one patch. The first run may have little data for uncommon hero positions. Refreshes need access to OpenDota and may take a few minutes. Missing data is shown explicitly.
 
 ## Draft statistics
 
@@ -33,7 +34,7 @@ The draft page reads the last saved professional match snapshot. Refresh it with
 The included Compose configuration runs PostgreSQL, Rails, a six-hour refresh loop and Caddy for HTTPS. Point a DNS record at the server and make ports 80 and 443 reachable. Docker Compose v2 is required.
 
 1. Copy `deploy.env.example` to `.env` and set the hostname and two distinct random hexadecimal secrets. Generate each secret with `openssl rand -hex 32`. Keep this file outside Git.
-2. Run `docker compose build app` followed by `docker compose up -d --no-build`.
+2. Run `docker compose up --build -d`.
 3. Inspect `docker compose logs -f app draft-refresh proxy` and open the HTTPS hostname.
 
 The app runs database preparation on startup. Back up the PostgreSQL volume and test restores before upgrading. Existing databases with duplicate Steam IDs or duplicate favorites must be reviewed before applying the new unique indexes. Migrations deliberately do not delete duplicate records.

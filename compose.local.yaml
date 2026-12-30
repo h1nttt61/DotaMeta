@@ -1,0 +1,47 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: dotameta
+      POSTGRES_USER: dotameta
+      POSTGRES_PASSWORD: dotameta-local
+    volumes:
+      - local_postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dotameta -d dotameta"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  app:
+    image: dotameta:local
+    build: .
+    environment: &local_environment
+      DATABASE_URL: postgresql://dotameta:dotameta-local@db:5432/dotameta
+      SECRET_KEY_BASE: local-only-dotameta-secret-key-base-do-not-use-in-production-0123456789abcdef
+      APP_HOST: localhost
+      RAILS_ENV: production
+      FORCE_SSL: "false"
+    ports:
+      - "127.0.0.1:3000:80"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:80/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  draft-refresh:
+    image: dotameta:local
+    environment: *local_environment
+    depends_on:
+      app:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["while true; do ./bin/rails draft:refresh || echo 'Draft refresh failed'; sleep 21600; done"]
+    restart: unless-stopped
+
+volumes:
+  local_postgres_data:

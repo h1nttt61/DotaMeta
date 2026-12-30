@@ -40,4 +40,18 @@ RSpec.describe "Heroes API", type: :request do
     get "/api/heroes"
     expect(response).to have_http_status(:service_unavailable)
   end
+
+  it "returns only the requested hero and position build" do
+    DraftSnapshot.create!(name: "builds", collected_at: Time.current, payload: { patch: 61, builds: [
+      { hero_id: 86, position: 2, games: 3, items: [] }, { hero_id: 86, position: 4, games: 5, items: [] }
+    ] })
+    get "/api/heroes/86/builds", params: { position: 2 }
+    expect(response.parsed_body.dig("build", "position")).to eq(2)
+    expect(response.parsed_body.dig("build", "games")).to eq(3)
+    expect(response.parsed_body["patch"]).to eq(61)
+    get "/api/heroes/86/builds", params: { position: 9 }
+    expect(response).to have_http_status(:bad_request)
+    get "/api/heroes/86/builds", params: { position: [ 1 ] }
+    expect(response).to have_http_status(:bad_request)
+  end
 end

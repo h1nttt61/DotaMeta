@@ -71,5 +71,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t dotameta:smoke .
+      - run: docker compose -f compose.local.yaml config --quiet
       - name: Smoke test production image
         run: bash script/release-smoke.sh dotameta:smoke

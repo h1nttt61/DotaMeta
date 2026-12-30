@@ -95,7 +95,7 @@ export default function Meta() {
             setFavorites((old) => exists ? old.filter((n) => n !== id) : [...old, id]);
         } catch { setNotice("Не удалось изменить избранное. Проверьте вход в аккаунт."); }
     }
-    if (selected) return <HeroDetail heroId={selected} role="ALL" onBack={() => setSelected(null)} />;
+    if (selected) return <HeroDetail heroId={selected} role={role} onBack={() => setSelected(null)} />;
     const header = (label, key) => <th scope="col" aria-sort={sort === key ? (descending ? "descending" : "ascending") : "none"}>
         <button className="meta-sort" onClick={() => changeSort(key)}>{label} {sort === key ? (descending ? "↓" : "↑") : "↕"}</button>
     </th>;

@@ -4,6 +4,10 @@ import HeroDetail from "../components/HeroDetail";
 import { getHeroes } from "../api/heroes";
 import { useAuth } from "../context/AuthContext";
 import { updateProfile } from "../api/auth";
+import { Link } from "react-router-dom";
+import { steamAccountId } from "../api/matchProfiles";
+import MatchHistory from "../components/MatchHistory";
+import "./PlayerProfile.css";
 
 function Profile() {
     const { user, setUser } = useAuth();
@@ -16,12 +20,6 @@ function Profile() {
     const [usernameInput, setUsernameInput] = useState(user?.username || "");
     const [updateError, setUpdateError] = useState("");
     const [updateSuccess, setUpdateSuccess] = useState("");
-
-    useEffect(() => {
-        if (user) {
-            setUsernameInput(user.username || "");
-        }
-    }, [user]);
 
     useEffect(() => {
         async function loadProfileData() {
@@ -100,6 +98,7 @@ function Profile() {
 
     const favoriteHeroes = heroes.filter((hero) => favorites.includes(hero.id));
     const displayName = user?.username || (user?.email ? user.email.split("@")[0] : "Игрок");
+    const accountId = steamAccountId(user?.steam_id);
 
     return (
         <section className="heroes-page">
@@ -138,7 +137,10 @@ function Profile() {
                                 {displayName}
                             </h2>
                             <button
-                                onClick={() => setIsEditingUsername(!isEditingUsername)}
+                                onClick={() => {
+                                    if (!isEditingUsername) setUsernameInput(user?.username || "");
+                                    setIsEditingUsername(!isEditingUsername);
+                                }}
                                 style={{
                                     background: "transparent",
                                     border: "1px solid var(--border)",
@@ -234,6 +236,10 @@ function Profile() {
                 )}
             </div>
 
+            {accountId && <div>
+                <Link className="match-details-link" to={`/leaderboard/${accountId}`}>Открыть публичный профиль →</Link>
+                <MatchHistory key={accountId} accountId={accountId} title="Мои последние матчи" />
+            </div>}
             <h2 style={{ fontSize: "22px", marginBottom: "16px" }}>Мой пул героев (Избранное)</h2>
 
             {loading ? (

@@ -2,6 +2,8 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import "./RegionalPlayerProfile.css";
+import RegionalProfileCandidates from "../components/RegionalProfileCandidates";
+import "../components/MatchHistory.css";
 
 function RegionalPlayerProfile() {
     const { playerKey } = useParams();
@@ -118,6 +120,7 @@ function RegionalPlayerProfile() {
                 Позиция отображается по официальному региональному рейтингу Dota 2.
                 Данные профиля обновляются вместе с региональным рейтингом.
             </p>
+            <RegionalProfileCandidates key={player.player_key} playerKey={player.player_key} />
         </div>
     );
 }

@@ -6,7 +6,7 @@ RUN npm ci
 COPY frontend/ ./
 RUN npm run build
 
-FROM ruby:3.4.13-slim AS base
+FROM ruby:4.0.0-slim AS base
 WORKDIR /rails
 ENV RAILS_ENV=production BUNDLE_DEPLOYMENT=1 BUNDLE_PATH=/usr/local/bundle BUNDLE_WITHOUT=development:test
 RUN apt-get update -qq && apt-get install --no-install-recommends -y libpq5 libvips curl && rm -rf /var/lib/apt/lists/*

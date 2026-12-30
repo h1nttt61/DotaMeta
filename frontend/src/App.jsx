@@ -1,3 +1,5 @@
+import DraftLab from "./pages/DraftLab";
+import "./pages/DraftLab.css";
 import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import MainLayout from "./layouts/MainLayout";
@@ -25,6 +27,7 @@ function App() {
                     <Route path="/meta" element={<Meta />} />
                     <Route path="/matches" element={<Matches />} />
                     <Route path="/draft" element={<Draft />} />
+                    <Route path="/draft-lab" element={<DraftLab />} />
                     <Route path="/register" element={<Register />} />
                     <Route path="/login" element={<Login />} />
                     <Route path="/profile" element={<Profile />} />

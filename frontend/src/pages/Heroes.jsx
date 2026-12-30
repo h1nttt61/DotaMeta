@@ -1,3 +1,4 @@
+import { apiRequest } from "../api/auth";
 import { useEffect, useState } from "react";
 import HeroCard from "../components/HeroCard";
 import { getHeroes } from "../api/heroes";
@@ -13,7 +14,7 @@ function Heroes() {
             try {
                 const [heroesData, favRes] = await Promise.all([
                     getHeroes(),
-                    fetch("http://localhost:3000/api/favorites", {
+                    fetch("/api/favorites", {
                         headers: { "Content-Type": "application/json" },
                         credentials: "include"
                     })
@@ -40,17 +41,13 @@ function Heroes() {
         e.stopPropagation();
 
         const isFav = favorites.includes(heroId);
-        const url = "http://localhost:3000/api/favorites";
+        const url = "/api/favorites";
         const method = isFav ? "DELETE" : "POST";
         const endpoint = isFav ? `${url}/${heroId}` : url;
 
         try {
-            const res = await fetch(endpoint, {
-                method: method,
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: isFav ? null : JSON.stringify({ hero_id: heroId })
-            });
+            await apiRequest(endpoint, { method, ...(isFav ? {} : { body: JSON.stringify({ hero_id: heroId }) }) });
+            const res = { ok: true };
 
             if (res.ok) {
                 setFavorites((prev) =>

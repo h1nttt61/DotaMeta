@@ -10,4 +10,4 @@ class CreateHeros < ActiveRecord::Migration[8.1]
     end
   end
 end
-#отдельную табличку для ролей сделать
+# отдельную табличку для ролей сделать

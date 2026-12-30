@@ -35,11 +35,11 @@ class TeamsService
       name = team["name"].to_s.strip.downcase
 
       if tag.present?
-        [:tag, tag]
+        [ :tag, tag ]
       elsif name.present?
-        [:name, name]
+        [ :name, name ]
       else
-        [:id, team["team_id"]]
+        [ :id, team["team_id"] ]
       end
     end
 

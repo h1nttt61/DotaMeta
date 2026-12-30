@@ -1,3 +1,4 @@
+import { apiRequest } from "../api/auth";
 import { useEffect, useState } from "react";
 import { getHeroes } from "../api/heroes";
 import HeroDetail from "../components/HeroDetail.jsx";
@@ -23,10 +24,11 @@ function Meta() {
     useEffect(() => {
         async function loadMeta() {
             setLoading(true);
+            setError("");
             try {
                 const [data, favRes] = await Promise.all([
                     getHeroes(selectedRole),
-                    fetch("http://localhost:3000/api/favorites", {
+                    fetch("/api/favorites", {
                         headers: { "Content-Type": "application/json" },
                         credentials: "include"
                     })
@@ -34,7 +36,7 @@ function Meta() {
 
                 if (data.heroes) {
                     setHeroes(data.heroes);
-                    setPatch(data.patch || "7.38");
+                    setPatch(data.patch || "—");
                 } else {
                     setHeroes(data);
                 }
@@ -57,17 +59,13 @@ function Meta() {
         e.stopPropagation();
 
         const isFav = favorites.includes(heroId);
-        const url = "http://localhost:3000/api/favorites";
+        const url = "/api/favorites";
         const method = isFav ? "DELETE" : "POST";
         const endpoint = isFav ? `${url}/${heroId}` : url;
 
         try {
-            const res = await fetch(endpoint, {
-                method: method,
-                headers: { "Content-Type": "application/json" },
-                credentials: "include",
-                body: isFav ? null : JSON.stringify({ hero_id: heroId })
-            });
+            await apiRequest(endpoint, { method, ...(isFav ? {} : { body: JSON.stringify({ hero_id: heroId }) }) });
+            const res = { ok: true };
 
             if (res.ok) {
                 setFavorites((prev) =>
@@ -90,14 +88,14 @@ function Meta() {
     }
 
     const getWinRate = (hero) => {
-        const picks = Number(hero["7_pick"] || 0);
-        const wins = Number(hero["7_win"] || 0);
+        const picks = Number(hero["pub_pick"] || 0);
+        const wins = Number(hero["pub_win"] || 0);
         if (picks === 0) return null;
         return (wins / picks) * 100;
     };
 
     const sortedHeroes = [...heroes].sort((a, b) => {
-        return Number(b["7_pick"] || 0) - Number(a["7_pick"] || 0);
+        return Number(b["pub_pick"] || 0) - Number(a["pub_pick"] || 0);
     });
 
     return (
@@ -122,7 +120,7 @@ function Meta() {
                     </span>
                 </div>
                 <p>
-                    Актуальная популярность и статистика героев по данным OpenDota.
+                    Статистика публичных матчей всех рангов по данным OpenDota.
                 </p>
             </div>
 
@@ -177,8 +175,8 @@ function Meta() {
 
                             <tbody>
                             {sortedHeroes.map((hero, index) => {
-                                const picks = Number(hero["7_pick"] || 0);
-                                const wins = Number(hero["7_win"] || 0);
+                                const picks = Number(hero["pub_pick"] || 0);
+                                const wins = Number(hero["pub_win"] || 0);
                                 const winRate = getWinRate(hero);
                                 const isFavorite = favorites.includes(hero.id);
 

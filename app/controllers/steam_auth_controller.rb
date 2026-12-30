@@ -1,36 +1,27 @@
 class SteamAuthController < ApplicationController
   skip_before_action :verify_authenticity_token, only: :callback
-  before_action :authenticate_user!
 
   def callback
+    return finish("steam_error=auth_required") unless current_user
+
     auth = request.env["omniauth.auth"]
+    uid = auth && auth["uid"].to_s
+    match = %r{\Ahttps://steamcommunity\.com/openid/id/(7656119\d{10})\z}.match(uid.to_s)
+    return finish("steam_error=auth_failed") unless auth && auth["provider"] == "steam" && match
 
-    steam_id = extract_steam_id(auth)
-
-    if steam_id.blank?
-      redirect_to "http://localhost:5173/?steam_error=missing_id"
-      return
-    end
-
-    if User.where.not(id: current_user.id).exists?(steam_id: steam_id)
-      redirect_to "http://localhost:5173/?steam_error=already_connected"
-      return
-    end
-
-    current_user.update!(steam_id: steam_id)
-
-    redirect_to "http://localhost:5173/?steam_connected=true"
+    current_user.update!(steam_id: match[1])
+    finish("steam_connected=true")
+  rescue ActiveRecord::RecordNotUnique, ActiveRecord::RecordInvalid
+    finish("steam_error=already_connected")
   end
 
   def failure
-    redirect_to "http://localhost:5173/?steam_error=auth_failed"
+    finish("steam_error=auth_failed")
   end
 
   private
 
-  def extract_steam_id(auth)
-    claimed_id = auth.dig("uid") || auth.dig("extra", "claimed_id")
-
-    claimed_id.to_s.split("/").last
+  def finish(query)
+    redirect_to "#{ENV.fetch("FRONTEND_URL", Rails.env.production? ? "" : "http://localhost:5173")}/?#{query}", allow_other_host: true
   end
 end

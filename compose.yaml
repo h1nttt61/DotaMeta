@@ -1,0 +1,65 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: dotameta
+      POSTGRES_USER: dotameta
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U dotameta -d dotameta"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  app:
+    image: ${DOTAMETA_IMAGE:-dotameta:local}
+    build: .
+    environment: &app_environment
+      DATABASE_URL: postgresql://dotameta:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/dotameta
+      SECRET_KEY_BASE: ${SECRET_KEY_BASE:?Set SECRET_KEY_BASE}
+      APP_HOST: ${APP_HOST:?Set APP_HOST}
+      RAILS_ENV: production
+      FORCE_SSL: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS -H \"Host: $$APP_HOST\" -H 'X-Forwarded-Proto: https' http://localhost:80/up"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+
+  draft-refresh:
+    image: ${DOTAMETA_IMAGE:-dotameta:local}
+    environment: *app_environment
+    depends_on:
+      app:
+        condition: service_healthy
+    entrypoint: ["/bin/sh", "-c"]
+    command: ["while true; do ./bin/rails draft:refresh || echo 'Draft refresh failed'; sleep 21600; done"]
+    restart: unless-stopped
+
+  proxy:
+    image: caddy:2
+    environment:
+      APP_HOST: ${APP_HOST:?Set APP_HOST}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  caddy_data:
+  caddy_config:

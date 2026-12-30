@@ -1,0 +1,81 @@
+class DraftAi::ProMatchStatsService
+  MATCH_LIMIT = 40
+  REQUEST_INTERVAL = 1.1
+
+  def initialize
+    @last_request_at = nil
+  end
+
+  def call
+    # A PostgreSQL advisory lock prevents overlapping scheduled refreshes.
+    ApplicationRecord.transaction do
+      locked = ApplicationRecord.connection.select_value("SELECT pg_try_advisory_xact_lock(78542109)")
+      raise "Draft refresh already running" unless locked
+
+      summaries = request("/proMatches")
+      raise "Invalid pro match list" unless summaries.is_a?(Array)
+      synergies = Hash.new { |h, k| h[k] = { games: 0, wins: 0 } }
+      counters = Hash.new { |h, k| h[k] = { games: 0, wins: 0 } }
+      patch = nil
+      analyzed = 0
+
+      summaries.uniq { |m| m["match_id"] }.first(MATCH_LIMIT).each do |summary|
+        id = summary["match_id"].to_s
+        next unless id.match?(/\A\d+\z/)
+        match = request("/matches/#{id}")
+        next unless match.is_a?(Hash) && match["patch"].present?
+        patch ||= match["patch"]
+        next unless match["patch"] == patch && [ true, false ].include?(match["radiant_win"])
+        players = Array(match["players"]).select { |p| p["hero_id"].to_i.positive? }
+        next unless players.size == 10 && players.map { |p| p["hero_id"] }.uniq.size == 10
+        radiant, dire = players.partition { |p| p.key?("isRadiant") ? p["isRadiant"] == true : p["player_slot"].to_i < 128 }
+        next unless radiant.size == 5 && dire.size == 5
+        win = match["radiant_win"]
+        record_pairs(synergies, radiant, win)
+        record_pairs(synergies, dire, !win)
+        record_counters(counters, radiant, dire, win)
+        record_counters(counters, dire, radiant, !win)
+        analyzed += 1
+      end
+
+      raise "Insufficient valid matches; existing snapshot preserved" if analyzed.zero?
+      payload = { matches_requested: MATCH_LIMIT, matches_analyzed: analyzed, current_patch: patch,
+                  sample_scope: "recent_professional_matches", synergies: format_stats(synergies), counters: format_stats(counters) }
+      now = Time.current
+      DraftSnapshot.upsert({ name: "pro", payload: payload, collected_at: now, created_at: now, updated_at: now }, unique_by: :name)
+      payload
+    end
+  end
+
+  private
+
+  def request(path)
+    if @last_request_at
+      wait = REQUEST_INTERVAL - (Process.clock_gettime(Process::CLOCK_MONOTONIC) - @last_request_at)
+      sleep(wait) if wait.positive?
+    end
+    @last_request_at = Process.clock_gettime(Process::CLOCK_MONOTONIC)
+    OpenDotaClient.get(path)
+  end
+
+  def record_pairs(stats, team, won)
+    team.map { |p| p["hero_id"].to_i }.sort.combination(2) { |pair| record(stats, pair, won) }
+  end
+
+  def record_counters(stats, team, opponents, won)
+    team.map { |p| p["hero_id"].to_i }.product(opponents.map { |p| p["hero_id"].to_i }).each do |pair|
+      record(stats, pair, won)
+    end
+  end
+
+  def record(stats, pair, won)
+    stats[pair][:games] += 1
+    stats[pair][:wins] += 1 if won
+  end
+
+  def format_stats(stats)
+    stats.map do |(first, second), values|
+      { hero_id: first, other_hero_id: second, games: values[:games], wins: values[:wins] }
+    end.sort_by { |row| -row[:games] }
+  end
+end

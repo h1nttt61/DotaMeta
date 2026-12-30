@@ -1,13 +1,13 @@
 class Api::BaseController < ApplicationController
   protect_from_forgery with: :exception
 
-  private
-
-  def verified_request?
-    super || valid_origin?
+  rescue_from ActionController::InvalidAuthenticityToken do
+    render json: { error: "Недействительный CSRF-токен" }, status: :unprocessable_content
   end
 
-  def valid_origin?
-    request.origin == "http://localhost:5173"
+  private
+
+  def require_api_user!
+    render json: { error: "Требуется авторизация" }, status: :unauthorized unless current_user
   end
 end

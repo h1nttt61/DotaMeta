@@ -15,8 +15,8 @@ class CreateRegionalPlayers < ActiveRecord::Migration[8.1]
     end
 
     add_index :regional_players, :player_key, unique: true
-    add_index :regional_players, [:region, :normalized_name]
-    add_index :regional_players, [:region, :team_id]
-    add_index :regional_players, [:region, :current_rank]
+    add_index :regional_players, [ :region, :normalized_name ]
+    add_index :regional_players, [ :region, :team_id ]
+    add_index :regional_players, [ :region, :current_rank ]
   end
 end

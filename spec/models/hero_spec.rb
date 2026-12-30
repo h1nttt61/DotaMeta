@@ -7,7 +7,7 @@ RSpec.describe Hero, type: :model do
         name: "npc_dota_hero_test",
         localized_name: "Test Hero",
         primary_attr: "agi",
-        roles: ["Carry", "Escape"]
+        roles: [ "Carry", "Escape" ]
       )
     end
 
@@ -63,7 +63,7 @@ RSpec.describe Hero, type: :model do
         name: "npc_dota_hero_test",
         localized_name: "Test Hero",
         primary_attr: "agi",
-        roles: ["Carry"]
+        roles: [ "Carry" ]
       )
 
       duplicate = hero

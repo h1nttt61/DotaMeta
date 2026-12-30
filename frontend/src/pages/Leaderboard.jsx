@@ -28,7 +28,7 @@ function Leaderboard() {
 
         async function loadTeams() {
             try {
-                const response = await fetch("http://localhost:3000/api/teams", {
+                const response = await fetch("/api/teams", {
                     credentials: "include",
                 });
 
@@ -66,7 +66,7 @@ function Leaderboard() {
 
             try {
                 const response = await fetch(
-                    `http://localhost:3000/api/regional-leaderboard?region=${activeRegion}`,
+                    `/api/regional-leaderboard?region=${activeRegion}`,
                     { credentials: "include" }
                 );
 

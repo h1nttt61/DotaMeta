@@ -28,7 +28,7 @@ function Profile() {
             try {
                 const [heroesData, favRes] = await Promise.all([
                     getHeroes(),
-                    fetch("http://localhost:3000/api/favorites", {
+                    fetch("/api/favorites", {
                         headers: { "Content-Type": "application/json" },
                         credentials: "include"
                     })
@@ -53,7 +53,7 @@ function Profile() {
 
     async function connectSteam() {
         try {
-            const response = await fetch("http://localhost:3000/api/csrf", {
+            const response = await fetch("/api/csrf", {
                 method: "GET",
                 credentials: "include",
                 headers: { Accept: "application/json" }
@@ -64,7 +64,7 @@ function Profile() {
             const data = await response.json();
             const form = document.createElement("form");
             form.method = "POST";
-            form.action = "http://localhost:3000/auth/steam";
+            form.action = "/auth/steam";
 
             const token = document.createElement("input");
             token.type = "hidden";

@@ -16,6 +16,8 @@ class DraftAi::ProMatchStatsService
       raise "Invalid pro match list" unless summaries.is_a?(Array)
       synergies = Hash.new { |h, k| h[k] = { games: 0, wins: 0 } }
       counters = Hash.new { |h, k| h[k] = { games: 0, wins: 0 } }
+      positions = Hash.new { |h, k| h[k] = { games: 0, wins: 0 } }
+      position_matches = 0
       patch = nil
       analyzed = 0
 
@@ -35,11 +37,20 @@ class DraftAi::ProMatchStatsService
         record_pairs(synergies, dire, !win)
         record_counters(counters, radiant, dire, win)
         record_counters(counters, dire, radiant, !win)
+        radiant_positions = ProPositionEstimator.call(radiant)
+        dire_positions = ProPositionEstimator.call(dire)
+        if radiant_positions && dire_positions
+          radiant_positions.each { |hero, position| record(positions, [ hero, position ], win) }
+          dire_positions.each { |hero, position| record(positions, [ hero, position ], !win) }
+          position_matches += 1
+        end
         analyzed += 1
       end
 
       raise "Insufficient valid matches; existing snapshot preserved" if analyzed.zero?
       payload = { matches_requested: MATCH_LIMIT, matches_analyzed: analyzed, current_patch: patch,
+                  position_matches: position_matches,
+                  position_stats: positions.map { |(hero, position), stats| stats.merge(hero_id: hero, position: position) },
                   sample_scope: "recent_professional_matches", synergies: format_stats(synergies), counters: format_stats(counters) }
       now = Time.current
       DraftSnapshot.upsert({ name: "pro", payload: payload, collected_at: now, created_at: now, updated_at: now }, unique_by: :name)

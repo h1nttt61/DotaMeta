@@ -31,4 +31,12 @@ RSpec.describe DraftAi::ProMatchStatsService do
     expect { service.call }.to raise_error(/Insufficient/)
     expect(DraftSnapshot.find_by!(name: "pro").payload).to eq("old" => true)
   end
+
+  it "records position statistics only when both teams can be estimated" do
+    allow(ProPositionEstimator).to receive(:call).and_return({ 1 => 1 }, { 6 => 5 })
+    service.call
+    payload = DraftSnapshot.find_by!(name: "pro").payload
+    expect(payload["position_matches"]).to eq(1)
+    expect(payload["position_stats"]).to include(hash_including("hero_id" => 1, "position" => 1, "wins" => 1))
+  end
 end

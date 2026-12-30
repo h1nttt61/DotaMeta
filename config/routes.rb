@@ -16,10 +16,14 @@ Rails.application.routes.draw do
     patch "auth/profile", to: "auth#update_profile"
     get "leaderboard", to: "leaderboard#index"
     get "players/:account_id", to: "players#show", constraints: { account_id: /\d+/ }
+    get "players/:account_id/matches", to: "player_matches#index", constraints: { account_id: /\d{1,10}/ }
+    get "players/:account_id/insights", to: "players#insights", constraints: { account_id: /\d{1,10}/ }
+    get "matches/:id", to: "matches#show", constraints: { id: /[1-9]\d{0,19}/ }
     get "teams", to: "teams#index"
     get "teams/:id", to: "team_profiles#show", constraints: { id: /\d+/ }
     get "regional-leaderboard", to: "regional_leaderboards#index"
     get "regional-players/:player_key", to: "regional_players#show"
+    get "regional-players/:player_key/profiles", to: "regional_players#profiles"
     get "draft/pro-stats", to: "draft#pro_stats"
     get "daily-quiz", to: "daily_quiz#show"
     post "daily-quiz/hint", to: "daily_quiz#hint"

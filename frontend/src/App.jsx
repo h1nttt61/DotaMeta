@@ -15,6 +15,7 @@ import Profile from "./pages/Profile";
 import Draft from "./pages/Draft.jsx";
 import Leaderboard from "./pages/Leaderboard";
 import PlayerProfile from "./pages/PlayerProfile";
+import MatchDetails from "./pages/MatchDetails";
 import TeamProfile from "./pages/TeamProfile";
 import RegionalPlayerProfile from "./pages/RegionalPlayerProfile";
 
@@ -27,6 +28,7 @@ function App() {
                     <Route path="/heroes" element={<Heroes />} />
                     <Route path="/meta" element={<Meta />} />
                     <Route path="/matches" element={<Matches />} />
+                    <Route path="/matches/:matchId" element={<MatchDetails />} />
                     <Route path="/draft" element={<Draft />} />
                     <Route path="/draft-lab" element={<DraftLab />} />
                     <Route path="/daily-quiz" element={<DailyQuiz />} />

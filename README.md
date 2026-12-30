@@ -35,6 +35,12 @@ The quiz at `/daily-quiz` requires a signed-in account with a linked Steam ID. A
 
 The server stores the daily puzzle and scores, locks round updates, and reveals the answer only after the round ends. The catalog in `config/daily_quiz_heroes.yml` contains original Russian riddles and ability names. The puzzle order is derived from the Rails secret. Back up the database before applying migrations on an existing deployment.
 
+## Player profiles and matches
+
+The signed-in profile and the Matches page show the linked Steam account's paginated public match history. Open a match to inspect player inventories, backpacks and purchase timestamps. Timings depend on OpenDota replay parsing and may be unavailable.
+
+Regional leaderboards provide names and team IDs without account IDs. The regional profile searches OpenDota for candidate accounts and marks a unique nickname and team match when available. Choose a candidate to open their statistics and history. Names alone cannot establish identity.
+
 ## Deployment
 
 The included Compose configuration runs PostgreSQL, Rails, a six-hour refresh loop and Caddy for HTTPS. Point a DNS record at the server and make ports 80 and 443 reachable. Docker Compose v2 is required.

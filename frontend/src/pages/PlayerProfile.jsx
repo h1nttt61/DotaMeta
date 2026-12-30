@@ -1,227 +1,60 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
+import { fetchProfileData } from "../api/matchProfiles";
+import MatchHistory from "../components/MatchHistory";
+import { useDotaHeroes } from "../hooks/useDotaHeroes";
 import "./PlayerProfile.css";
 
-function formatDuration(seconds) {
-    if (!seconds) return "—";
-
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-
-    return `${minutes}:${String(remainingSeconds).padStart(2, "0")}`;
-}
-
-function formatDate(timestamp) {
-    if (!timestamp) return "Дата неизвестна";
-
-    return new Date(timestamp * 1000).toLocaleString("ru-RU");
-}
-
-function PlayerProfile() {
-    const { accountId } = useParams();
-
+function PlayerContent({ accountId }) {
     const [player, setPlayer] = useState(null);
-    const [heroes, setHeroes] = useState([]);
-    const [loading, setLoading] = useState(true);
     const [error, setError] = useState("");
+    const [insights, setInsights] = useState(null);
+    const [insightsError, setInsightsError] = useState("");
+    const heroes = useDotaHeroes();
 
     useEffect(() => {
-        let active = true;
-
-        async function loadProfile() {
-            try {
-                const [profileResponse, heroesResponse] = await Promise.all([
-                    fetch(`/api/players/${accountId}`, {
-                        credentials: "include",
-                    }),
-                    fetch("/api/heroes", {
-                        credentials: "include",
-                    }),
-                ]);
-
-                if (!profileResponse.ok) {
-                    throw new Error("Не удалось загрузить профиль игрока");
-                }
-
-                const profileData = await profileResponse.json();
-
-                let heroesData = [];
-
-                if (heroesResponse.ok) {
-                    const data = await heroesResponse.json();
-                    heroesData = Array.isArray(data) ? data : data.heroes || [];
-                }
-
-                if (active) {
-                    setPlayer(profileData);
-                    setHeroes(heroesData);
-                    setLoading(false);
-                }
-            } catch (err) {
-                if (active) {
-                    setError(err.message);
-                    setLoading(false);
-                }
-            }
-        }
-
-        loadProfile();
-
-        return () => {
-            active = false;
-        };
+        const controller = new AbortController();
+        fetchProfileData(`/api/players/${accountId}`, controller.signal)
+            .then(setPlayer).catch(err => { if (err.name !== "AbortError") setError(err.message); });
+        fetchProfileData(`/api/players/${accountId}/insights`, controller.signal)
+            .then(setInsights).catch(err => { if (err.name !== "AbortError") setInsightsError(err.message); });
+        return () => controller.abort();
     }, [accountId]);
 
-    if (loading) {
-        return <div className="player-profile-message">Загружаем профиль...</div>;
-    }
-
-    if (error || !player) {
-        return (
-            <div className="player-profile-message">
-                <h2>{error || "Игрок не найден"}</h2>
-                <Link to="/leaderboard">← Вернуться к рейтингу</Link>
+    if (error) return <main className="player-profile-message"><p role="alert">{error}</p><Link to="/leaderboard">К рейтингу</Link></main>;
+    if (!player) return <main className="player-profile-message">Загрузка профиля...</main>;
+    return <main className="player-profile">
+        <Link to="/leaderboard" className="profile-back">← Назад к рейтингу</Link>
+        <section className="profile-card">
+            <div className="profile-main">
+                {player.avatar && <img className="profile-avatar" src={player.avatar} alt="" />}
+                <div><span className="profile-eyebrow">DOTA 2 PLAYER</span><h1>{player.nickname}</h1>
+                    <p>Account ID {player.id}</p></div>
             </div>
-        );
-    }
-
-    return (
-        <div className="player-profile">
-            <Link to="/leaderboard" className="profile-back">
-                ← Назад к рейтингу
-            </Link>
-
-            <section className="profile-card">
-                <div className="profile-main">
-                    {player.avatar && (
-                        <img
-                            src={player.avatar}
-                            alt={player.nickname}
-                            className="profile-avatar"
-                        />
-                    )}
-
-                    <div>
-                        <span className="profile-eyebrow">PRO PLAYER PROFILE</span>
-                        <h1>{player.nickname}</h1>
-                        <p>
-                            {player.team || "Команда не указана"}
-                            {player.team_tag ? ` [${player.team_tag}]` : ""}
-                        </p>
-                    </div>
-                </div>
-
-                <div className="profile-stats">
-                    <div className="profile-stat">
-                        <span>Расчётный MMR</span>
-                        <strong>
-                            {player.estimated_mmr
-                                ? Number(player.estimated_mmr).toLocaleString("ru-RU")
-                                : "Нет данных"}
-                        </strong>
-                    </div>
-
-                    <div className="profile-stat">
-                        <span>Последние матчи</span>
-                        <strong>{player.matches.length}</strong>
-                    </div>
-                </div>
-
-                {player.steam_url && (
-                    <a
-                        href={player.steam_url}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="steam-profile-link"
-                    >
-                        Открыть Steam профиль ↗
-                    </a>
-                )}
-            </section>
-
-            <section className="matches-section">
-                <div className="matches-heading">
-                    <div>
-                        <span className="profile-eyebrow">MATCH HISTORY</span>
-                        <h2>Последние 5 матчей</h2>
-                    </div>
-                </div>
-
-                {player.matches.length === 0 ? (
-                    <div className="profile-empty">
-                        История матчей недоступна
-                    </div>
-                ) : (
-                    <div className="matches-list">
-                        {player.matches.map((match) => {
-                            const hero = heroes.find(
-                                (item) => item.id === match.hero_id
-                            );
-
-                            return (
-                                <article
-                                    className="match-card"
-                                    key={match.match_id}
-                                >
-                                    <div className="match-result">
-                                        <span className={match.result}>
-                                            {match.result === "win"
-                                                ? "ПОБЕДА"
-                                                : "ПОРАЖЕНИЕ"}
-                                        </span>
-                                        <small>{formatDate(match.start_time)}</small>
-                                    </div>
-
-                                    <div className="match-hero">
-                                        <strong>
-                                            {hero?.localized_name ||
-                                                `Герой #${match.hero_id}`}
-                                        </strong>
-                                        <small>
-                                            Матч #{match.match_id}
-                                        </small>
-                                    </div>
-
-                                    <div className="match-kda">
-                                        <strong>
-                                            {match.kills} / {match.deaths} / {match.assists}
-                                        </strong>
-                                        <small>K / D / A</small>
-                                    </div>
-
-                                    <div className="match-duration">
-                                        <strong>
-                                            {formatDuration(match.duration)}
-                                        </strong>
-                                        <small>Длительность</small>
-                                    </div>
-
-                                    <div className="match-items">
-                                        {match.items.length > 0
-                                            ? match.items.map((item, index) => (
-                                                <span key={index} className="match-item">
-                                                    {item}
-                                                </span>
-                                            ))
-                                            : "Предметы не указаны"}
-                                    </div>
-
-                                    <a
-                                        href={`https://www.opendota.com/matches/${match.match_id}`}
-                                        target="_blank"
-                                        rel="noreferrer"
-                                        className="match-details-link"
-                                    >
-                                        Матч ↗
-                                    </a>
-                                </article>
-                            );
-                        })}
-                    </div>
-                )}
-            </section>
-        </div>
-    );
+            <div className="profile-stats">
+                <div className="profile-stat"><span>Ранг</span><strong>{player.rank_tier ?? "—"}</strong></div>
+                <div className="profile-stat"><span>Место в рейтинге</span><strong>{player.leaderboard_rank ? `#${player.leaderboard_rank}` : "—"}</strong></div>
+                <div className="profile-stat"><span>Расчётный MMR</span><strong>{player.estimated_mmr ?? "—"}</strong></div>
+            </div>
+            {player.steam_url && /^https:\/\/steamcommunity\.com\//.test(player.steam_url) &&
+                <a className="steam-profile-link" href={player.steam_url} target="_blank" rel="noreferrer">Steam профиль ↗</a>}
+        </section>
+        <section className="match-detail-panel">
+            <h2>Статистика игрока</h2>
+            {insightsError ? <p className="match-muted">{insightsError}</p> : !insights ? <p>Загрузка статистики...</p> : <>
+                <p>Победы {insights.wins ?? "—"} · Поражения {insights.losses ?? "—"}
+                    {insights.wins + insights.losses > 0 && ` · ${(100 * insights.wins / (insights.wins + insights.losses)).toFixed(1)}% побед`}</p>
+                <h3>Часто используемые герои</h3>
+                {insights.heroes.length ? <ul>{insights.heroes.map(hero => <li key={hero.hero_id}>
+                    {heroes[hero.hero_id]?.localized_name || `Герой #${hero.hero_id}`} · {hero.games} игр · {hero.wins} побед
+                </li>)}</ul> : <p className="match-muted">Нет данных о героях.</p>}
+            </>}
+        </section>
+        <MatchHistory accountId={accountId} />
+    </main>;
 }
 
-export default PlayerProfile;
+export default function PlayerProfile() {
+    const { accountId } = useParams();
+    return <PlayerContent key={accountId} accountId={accountId} />;
+}

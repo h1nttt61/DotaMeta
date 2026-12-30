@@ -7,6 +7,7 @@ Rails.application.routes.draw do
 
   namespace :api do
     get "heroes", to: "heroes#index"
+    get "heroes/:id/builds", to: "heroes#builds", constraints: { id: /\d+/ }
     get "csrf", to: "csrf#show"
     get "auth/status", to: "auth#status"
     post "auth/register", to: "auth#register"

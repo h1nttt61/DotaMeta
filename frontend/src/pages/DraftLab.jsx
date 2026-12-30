@@ -63,7 +63,9 @@ function DraftLab() {
             </div>
             <div className="draft-lab__panel">
                 <h2>Оценка состава · {baseline.score}/100</h2>
-                <p>Мета {baseline.meta} · Синергия {baseline.synergy} · Контрпики {baseline.counters}</p>
+                <p>Мета {baseline.meta} · Синергия {baseline.synergy} · Контрпики {baseline.counters} · Защита {baseline.defense}</p>
+                {!!baseline.defenseDetails.threats.length && <p>Угрозы врага {baseline.defenseDetails.threats
+                    .map((t) => `${t.label} ${t.covered ? "✓" : "○"}`).join(" · ")}</p>}
                 <p>Матчей в выборке: {stats.matches_analyzed || 0}. При отсутствии данных пары получают нейтральную оценку.</p>
                 <button className="ui-button ui-button--secondary" onClick={() => { setPicks([]); setEnemies([]); setCandidate(""); }}>Сбросить</button>
             </div>

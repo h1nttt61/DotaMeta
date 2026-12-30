@@ -18,6 +18,7 @@ class DraftAi::ProMatchStatsService
       counters = Hash.new { |h, k| h[k] = { games: 0, wins: 0 } }
       positions = Hash.new { |h, k| h[k] = { games: 0, wins: 0 } }
       position_matches = 0
+      builds = nil
       patch = nil
       analyzed = 0
 
@@ -43,6 +44,8 @@ class DraftAi::ProMatchStatsService
           radiant_positions.each { |hero, position| record(positions, [ hero, position ], win) }
           dire_positions.each { |hero, position| record(positions, [ hero, position ], !win) }
           position_matches += 1
+          builds ||= ProItemBuilds.new(request("/constants/items"), DraftSnapshot.find_by(name: "builds")&.payload || {})
+          builds.record_match(id, patch, [ [ radiant, radiant_positions, win ], [ dire, dire_positions, !win ] ])
         end
         analyzed += 1
       end
@@ -54,6 +57,9 @@ class DraftAi::ProMatchStatsService
                   sample_scope: "recent_professional_matches", synergies: format_stats(synergies), counters: format_stats(counters) }
       now = Time.current
       DraftSnapshot.upsert({ name: "pro", payload: payload, collected_at: now, created_at: now, updated_at: now }, unique_by: :name)
+      if builds
+        DraftSnapshot.upsert({ name: "builds", payload: builds.payload, collected_at: now, created_at: now, updated_at: now }, unique_by: :name)
+      end
       payload
     end
   end

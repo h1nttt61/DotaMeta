@@ -10,6 +10,7 @@ RSpec.describe DraftAi::ProMatchStatsService do
   before do
     allow(service).to receive(:sleep)
     allow(OpenDotaClient).to receive(:get).with("/proMatches").and_return([ { "match_id" => 123 } ])
+    allow(OpenDotaClient).to receive(:get).with("/constants/items").and_return({})
     allow(OpenDotaClient).to receive(:get).with("/matches/123").and_return(
       { "patch" => 1, "radiant_win" => true, "players" => players }
     )

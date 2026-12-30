@@ -1,0 +1,398 @@
+/* =========================
+   CENTRAL FLASH
+   ========================= */
+
+.requiem-effect__flash {
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    width: 80px;
+    height: 80px;
+
+    border-radius: 50%;
+
+    background:
+            radial-gradient(
+                    circle,
+                    rgba(255, 255, 255, 0.95) 0%,
+                    rgba(196, 181, 253, 0.85) 18%,
+                    rgba(139, 92, 246, 0.55) 38%,
+                    transparent 72%
+            );
+
+    transform:
+            translate(-50%, -50%)
+            scale(0);
+
+    filter: blur(3px);
+
+    opacity: 0;
+}
+
+
+.requiem-effect--active
+.requiem-effect__flash {
+    animation:
+            requiem-flash
+            0.8s
+            ease-out
+            forwards;
+}
+
+
+@keyframes requiem-flash {
+    0% {
+        opacity: 0;
+
+        transform:
+                translate(-50%, -50%)
+                scale(0);
+    }
+
+    20% {
+        opacity: 1;
+
+        transform:
+                translate(-50%, -50%)
+                scale(1);
+    }
+
+    45% {
+        opacity: 0.75;
+
+        transform:
+                translate(-50%, -50%)
+                scale(4);
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+                translate(-50%, -50%)
+                scale(14);
+    }
+}
+
+
+/* =========================
+   REQUIEM RINGS
+   ========================= */
+
+.requiem-effect__ring {
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    width: 120px;
+    height: 120px;
+
+    border:
+            2px solid
+            rgba(167, 139, 250, 0.7);
+
+    border-radius: 50%;
+
+    transform:
+            translate(-50%, -50%)
+            scale(0);
+
+    opacity: 0;
+
+    box-shadow:
+            0 0 30px rgba(139, 92, 246, 0.5),
+            inset 0 0 30px rgba(139, 92, 246, 0.2);
+}
+
+
+.requiem-effect--active
+.requiem-effect__ring {
+    animation:
+            requiem-ring
+            0.9s
+            cubic-bezier(0.16, 1, 0.3, 1)
+            forwards;
+}
+
+
+.requiem-effect__ring--two {
+    width: 200px;
+    height: 200px;
+
+    border-color:
+            rgba(196, 181, 253, 0.35);
+
+    animation-delay: 0.08s !important;
+}
+
+
+@keyframes requiem-ring {
+    0% {
+        opacity: 0;
+
+        transform:
+                translate(-50%, -50%)
+                scale(0);
+    }
+
+    15% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+                translate(-50%, -50%)
+                scale(14);
+    }
+}
+
+
+/* =========================
+   PARTICLES
+   ========================= */
+
+.requiem-effect__particles {
+    position: absolute;
+
+    inset: 0;
+}
+
+
+.requiem-effect__particles span {
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    width: 5px;
+    height: 5px;
+
+    border-radius: 50%;
+
+    background:
+            #c4b5fd;
+
+    box-shadow:
+            0 0 12px
+            rgba(167, 139, 250, 0.9);
+
+    opacity: 0;
+
+    transform:
+            translate(-50%, -50%);
+}
+
+
+.requiem-effect--active
+.requiem-effect__particles span {
+    animation:
+            requiem-particle
+            0.8s
+            ease-out
+            forwards;
+}
+
+
+.requiem-effect__particles span:nth-child(1) {
+    --x: -420px;
+    --y: -180px;
+}
+
+.requiem-effect__particles span:nth-child(2) {
+    --x: -300px;
+    --y: 120px;
+}
+
+.requiem-effect__particles span:nth-child(3) {
+    --x: -180px;
+    --y: -260px;
+}
+
+.requiem-effect__particles span:nth-child(4) {
+    --x: 180px;
+    --y: -240px;
+}
+
+.requiem-effect__particles span:nth-child(5) {
+    --x: 350px;
+    --y: -100px;
+}
+
+.requiem-effect__particles span:nth-child(6) {
+    --x: 420px;
+    --y: 160px;
+}
+
+.requiem-effect__particles span:nth-child(7) {
+    --x: 220px;
+    --y: 280px;
+}
+
+.requiem-effect__particles span:nth-child(8) {
+    --x: -260px;
+    --y: 260px;
+}
+
+.requiem-effect__particles span:nth-child(9) {
+    --x: -470px;
+    --y: 60px;
+}
+
+.requiem-effect__particles span:nth-child(10) {
+    --x: 80px;
+    --y: -320px;
+}
+
+.requiem-effect__particles span:nth-child(11) {
+    --x: 120px;
+    --y: 330px;
+}
+
+.requiem-effect__particles span:nth-child(12) {
+    --x: -80px;
+    --y: 300px;
+}
+
+
+@keyframes requiem-particle {
+    0% {
+        opacity: 0;
+
+        transform:
+                translate(-50%, -50%)
+                scale(0.2);
+    }
+
+    20% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+
+        transform:
+                translate(
+                        calc(-50% + var(--x)),
+                        calc(-50% + var(--y))
+                )
+                scale(0);
+    }
+}
+
+
+/* =========================
+   SHADOW FIEND IMAGE SWITCH
+   ========================= */
+
+.hero__visual {
+    isolation: isolate;
+}
+
+
+.hero__image {
+    position: absolute;
+
+    left: 50%;
+    top: 50%;
+
+    z-index: 2;
+
+    width: 720px;
+    height: 720px;
+
+    object-fit: contain;
+
+    transform:
+            translate(-50%, -50%)
+            scale(1);
+
+    opacity: 0;
+
+    transition:
+            opacity 0.65s ease,
+            transform 0.8s ease,
+            filter 0.8s ease;
+}
+
+
+.hero__image--dark {
+    z-index: 2;
+}
+
+
+.hero__image--light {
+    z-index: 3;
+}
+
+
+.hero__image--visible {
+    opacity: 0.96;
+}
+
+
+.hero--transitioning .hero__image {
+    transform:
+            translate(-50%, -50%)
+            scale(1.035);
+}
+
+
+.hero--transitioning .hero__image--visible {
+    filter:
+            brightness(1.18)
+            saturate(1.25)
+            drop-shadow(
+                    0 0 45px
+                    rgba(139, 92, 246, 0.5)
+            );
+}
+
+
+/* =========================
+   LIGHT HERO IMAGE
+   ========================= */
+
+[data-theme="light"] .hero__image--light {
+    filter:
+            drop-shadow(
+                    0 0 35px
+                    rgba(109, 40, 217, 0.20)
+            )
+            drop-shadow(
+                    0 0 80px
+                    rgba(139, 92, 246, 0.12)
+            );
+}
+
+
+/* =========================
+   TRANSITION GLOW
+   ========================= */
+
+.hero--transitioning::after {
+    animation:
+            requiem-ground-flash
+            0.8s
+            ease-out
+            forwards;
+}
+
+
+@keyframes requiem-ground-flash {
+    0% {
+        opacity: 0.2;
+    }
+
+    25% {
+        opacity: 1;
+    }
+
+    100% {
+        opacity: 0;
+    }
+}

@@ -35,6 +35,12 @@ rescue ActiveRecord::PendingMigrationError => e
   abort e.to_s.strip
 end
 RSpec.configure do |config|
+  # RequestGuard lives for the lifetime of the Rails process. Test its real
+  # limits in the middleware specs without exhausting them across request specs.
+  config.before(:each, type: :request) do
+    stub_const("RequestGuard::LIMITS", RequestGuard::LIMITS.transform_values { |_limit, period| [ 10_000, period ] })
+  end
+
   # Remove this line if you're not using ActiveRecord or ActiveRecord fixtures
   config.fixture_paths = [
     Rails.root.join('spec/fixtures')

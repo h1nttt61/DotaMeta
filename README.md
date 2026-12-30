@@ -29,6 +29,12 @@ The background refresh accumulates up to 500 distinct matches of one patch. The 
 
 The draft page reads the last saved professional match snapshot. Refresh it with `bundle exec rails draft:refresh`. The task samples up to 40 recent professional matches from the same patch, respects a request interval and preserves the previous snapshot on failure. The first collection can take a minute or longer. Without a snapshot, pair scores are neutral. Role assignments and scores are heuristics and are not calibrated win probabilities.
 
+## Daily hero quiz
+
+The quiz at `/daily-quiz` requires a signed-in account with a linked Steam ID. A new puzzle starts at 00:00 UTC. Each player gets one round per day, with four guesses and three optional clues. A correct answer earns 100 points, minus 20 per extra clue and 10 per previous wrong guess. Four wrong guesses earn zero. Completed rounds contribute to the cumulative top 100.
+
+The server stores the daily puzzle and scores, locks round updates, and reveals the answer only after the round ends. The catalog in `config/daily_quiz_heroes.yml` contains original Russian riddles and ability names. The puzzle order is derived from the Rails secret. Back up the database before applying migrations on an existing deployment.
+
 ## Deployment
 
 The included Compose configuration runs PostgreSQL, Rails, a six-hour refresh loop and Caddy for HTTPS. Point a DNS record at the server and make ports 80 and 443 reachable. Docker Compose v2 is required.

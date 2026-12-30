@@ -4,7 +4,7 @@ require "thread"
 class RequestGuard
   MAX_BODY = 64 * 1024
   MAX_KEYS = 10_000
-  LIMITS = { auth: [ 20, 60 ], public_api: [ 180, 60 ] }.freeze
+  LIMITS = { auth: [ 20, 60 ], quiz: [ 90, 60 ], public_api: [ 180, 60 ] }.freeze
 
   def initialize(app)
     @app = app
@@ -18,6 +18,8 @@ class RequestGuard
     path = env["PATH_INFO"].to_s
     group = if path.start_with?("/api/auth/", "/auth/", "/users/")
       :auth
+    elsif path == "/api/daily-quiz" || path.start_with?("/api/daily-quiz/")
+      :quiz
     elsif path.start_with?("/api/")
       :public_api
     end

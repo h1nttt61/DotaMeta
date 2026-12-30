@@ -1,0 +1,324 @@
+/* =========================
+   HERO
+   ========================= */
+
+.hero {
+    position: relative;
+
+    min-height: 680px;
+
+    display: flex;
+    align-items: center;
+
+    padding: 80px 8%;
+
+    overflow: hidden;
+
+    background:
+            radial-gradient(
+                    circle at 78% 50%,
+                    rgba(124, 58, 237, 0.16),
+                    transparent 30%
+            ),
+            radial-gradient(
+                    circle at 20% 0%,
+                    rgba(88, 28, 135, 0.14),
+                    transparent 35%
+            ),
+            linear-gradient(
+                    135deg,
+                    var(--bg) 0%,
+                    var(--bg-secondary) 50%,
+                    var(--surface) 100%
+            );
+
+    transition:
+            background 0.8s ease,
+            color 0.8s ease;
+}
+
+.hero::before {
+    content: "";
+
+    position: absolute;
+    inset: 0;
+
+    pointer-events: none;
+
+    opacity: 0.22;
+
+    background-image:
+            radial-gradient(
+                    circle,
+                    rgba(196, 181, 253, 0.7) 1px,
+                    transparent 1px
+            );
+
+    background-size: 90px 90px;
+
+    mask-image:
+            linear-gradient(
+                    to right,
+                    black,
+                    transparent 75%
+            );
+
+    transition:
+            opacity 0.8s ease;
+}
+
+.hero::after {
+    content: "";
+
+    position: absolute;
+
+    left: 0;
+    right: 0;
+    bottom: 0;
+
+    height: 180px;
+
+    pointer-events: none;
+
+    background:
+            linear-gradient(
+                    to bottom,
+                    transparent,
+                    var(--bg)
+            );
+
+    transition:
+            background 0.8s ease;
+}
+
+[data-theme="light"] .hero {
+    background:
+            radial-gradient(
+                    circle at 78% 50%,
+                    rgba(139, 92, 246, 0.14),
+                    transparent 30%
+            ),
+            radial-gradient(
+                    circle at 20% 0%,
+                    rgba(196, 181, 253, 0.18),
+                    transparent 35%
+            ),
+            linear-gradient(
+                    135deg,
+                    #f5f3ff 0%,
+                    #ebe7f5 50%,
+                    #ffffff 100%
+            );
+}
+
+[data-theme="light"] .hero::before {
+    opacity: 0.12;
+
+    background-image:
+            radial-gradient(
+                    circle,
+                    rgba(109, 40, 217, 0.35) 1px,
+                    transparent 1px
+            );
+}
+
+.hero__content {
+    position: relative;
+    z-index: 5;
+
+    max-width: 650px;
+}
+
+.hero__eyebrow {
+    display: inline-block;
+
+    margin-bottom: 20px;
+
+    color: var(--purple-light);
+
+    font-size: 12px;
+    font-weight: 700;
+
+    letter-spacing: 2px;
+}
+
+.hero h1 {
+    margin: 0;
+
+    font-size: clamp(48px, 6vw, 82px);
+    line-height: 0.98;
+
+    letter-spacing: -3px;
+}
+
+.hero h1 span {
+    color: var(--purple-light);
+
+    text-shadow:
+            0 0 40px rgba(167, 139, 250, 0.18);
+
+    transition:
+            color 0.6s ease,
+            text-shadow 0.6s ease;
+}
+
+.hero p {
+    max-width: 520px;
+
+    margin: 28px 0;
+
+    color: var(--text-secondary);
+
+    font-size: 18px;
+    line-height: 1.6;
+}
+
+.hero__actions {
+    display: flex;
+
+    gap: 12px;
+}
+
+.hero__patch {
+    display: flex;
+    align-items: center;
+
+    gap: 12px;
+
+    margin-top: 48px;
+}
+
+.hero__patch span {
+    color: var(--text-muted);
+
+    font-size: 11px;
+    font-weight: 700;
+
+    letter-spacing: 1.5px;
+}
+
+.hero__patch strong {
+    padding: 6px 10px;
+
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+
+    color: var(--purple-light);
+
+    background:
+            var(--surface);
+
+    box-shadow:
+            0 0 20px rgba(124, 58, 237, 0.08);
+
+    font-size: 13px;
+
+    transition:
+            background 0.6s ease,
+            border-color 0.6s ease,
+            color 0.6s ease;
+}
+
+
+/* =========================
+   HERO VISUAL
+   ========================= */
+
+.hero__visual {
+    position: absolute;
+
+    z-index: 3;
+
+    right: -60px;
+    top: 50%;
+
+    width: 720px;
+    height: 720px;
+
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    transform: translateY(-50%);
+
+    pointer-events: none;
+}
+
+.hero__image-glow {
+    position: absolute;
+
+    width: 560px;
+    height: 560px;
+
+    border-radius: 50%;
+
+    background:
+            radial-gradient(
+                    circle,
+                    rgba(139, 92, 246, 0.28),
+                    rgba(76, 29, 149, 0.12) 42%,
+                    transparent 70%
+            );
+
+    filter: blur(45px);
+
+    transition:
+            background 0.8s ease;
+}
+
+[data-theme="light"] .hero__image-glow {
+    background:
+            radial-gradient(
+                    circle,
+                    rgba(139, 92, 246, 0.18),
+                    rgba(167, 139, 250, 0.08) 42%,
+                    transparent 70%
+            );
+}
+
+.hero__image {
+    position: relative;
+    z-index: 2;
+
+    width: 720px;
+    height: 720px;
+
+    object-fit: contain;
+
+    opacity: 0.96;
+
+    filter:
+            drop-shadow(
+                    0 0 35px
+                    rgba(139, 92, 246, 0.32)
+            )
+            drop-shadow(
+                    0 0 90px
+                    rgba(88, 28, 135, 0.25)
+            );
+
+    mask-image:
+            linear-gradient(
+                    to right,
+                    transparent 0%,
+                    black 16%,
+                    black 84%,
+                    transparent 100%
+            );
+
+    transition:
+            filter 0.8s ease,
+            opacity 0.8s ease;
+}
+
+[data-theme="light"] .hero__image {
+    filter:
+            drop-shadow(
+                    0 0 30px
+                    rgba(109, 40, 217, 0.20)
+            )
+            drop-shadow(
+                    0 0 70px
+                    rgba(139, 92, 246, 0.12)
+            );
+}

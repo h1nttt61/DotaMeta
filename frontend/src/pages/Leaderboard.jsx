@@ -114,6 +114,7 @@ function Leaderboard() {
                     </span>
                     <h1>Мировой рейтинг</h1>
                     <p>Лучшие игроки и профессиональные команды Dota 2</p>
+                    <Link className="match-player-link" to="/compare">Сравнить игроков →</Link>
                 </div>
             </div>
 

@@ -1,0 +1,12 @@
+.compare-form, .compare-results { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; }
+.compare-form label { display: grid; gap: 6px; flex: 1 1 180px; }
+.compare-form input { padding: 10px; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 8px; }
+.compare-grid, .compare-metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.compare-metrics { grid-template-columns: repeat(2, 1fr); }
+.compare-metrics div { display: grid; gap: 4px; padding: 10px; background: var(--bg); border-radius: 8px; }
+.compare-metrics span { color: var(--text-secondary); font-size: 13px; }
+.compare-card a { color: var(--purple-light); }
+.compare-results { align-items: center; gap: 5px; }
+.compare-results a { padding: 5px; border: 1px solid currentColor; border-radius: 5px; text-decoration: none; }
+.compare-results .win { color: #4ade80; }
+.compare-results .loss { color: #f87171; }

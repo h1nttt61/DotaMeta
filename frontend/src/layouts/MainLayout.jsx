@@ -1,4 +1,5 @@
 import { Outlet } from "react-router-dom";
+import { Suspense } from "react";
 import Navbar from "../components/Navbar";
 
 function MainLayout() {
@@ -7,7 +8,7 @@ function MainLayout() {
             <Navbar />
 
             <main>
-                <Outlet />
+                <Suspense fallback={<p className="page">Загрузка страницы...</p>}><Outlet /></Suspense>
             </main>
         </div>
     );

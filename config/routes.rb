@@ -18,6 +18,7 @@ Rails.application.routes.draw do
     get "players/:account_id", to: "players#show", constraints: { account_id: /\d+/ }
     get "players/:account_id/matches", to: "player_matches#index", constraints: { account_id: /\d{1,10}/ }
     get "players/:account_id/insights", to: "players#insights", constraints: { account_id: /\d{1,10}/ }
+    get "players/:account_id/form", to: "players#form", constraints: { account_id: /\d{1,10}/ }
     get "matches/:id", to: "matches#show", constraints: { id: /[1-9]\d{0,19}/ }
     get "teams", to: "teams#index"
     get "teams/:id", to: "team_profiles#show", constraints: { id: /\d+/ }
@@ -33,5 +34,5 @@ Rails.application.routes.draw do
   end
 
   # React Router routes. Keep API and authentication errors as 404s.
-  get "*path", to: "home#index", constraints: ->(request) { request.path.match?(%r{\A/(heroes|meta|matches|draft|draft-lab|daily-quiz|register|login|profile|leaderboard|teams|regional-players)(/[^/.]+)?\z}) }
+  get "*path", to: "home#index", constraints: ->(request) { request.path.match?(%r{\A/(heroes|meta|matches|draft|draft-lab|daily-quiz|compare|register|login|profile|leaderboard|teams|regional-players)(/[^/.]+)?\z}) }
 end

@@ -1,5 +1,5 @@
 class DotaMatchView
-  def initialize(catalog = DotaItemCatalog.call)
+  def initialize(catalog = nil)
     @catalog = catalog
   end
 
@@ -40,6 +40,7 @@ class DotaMatchView
 
   def item(value)
     return if value.blank? || value == 0
+    @catalog ||= DotaItemCatalog.call
     @catalog[value] || { key: value.to_s, name: value.is_a?(Numeric) ? "Предмет ##{value}" : value.to_s.humanize }
   end
 

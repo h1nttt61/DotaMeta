@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { getHeroes } from "../api/heroes";
 import { getDraftStats } from "../api/draft";
 import { evaluateTeam } from "../utils/draftAI";
+import "./DraftLab.css";
 
 function DraftLab() {
     const [heroes, setHeroes] = useState([]);

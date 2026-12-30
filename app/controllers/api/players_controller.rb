@@ -1,5 +1,14 @@
 module Api
   class PlayersController < ApplicationController
+    def form
+      id = params[:account_id].to_i
+      return head :bad_request unless id.between?(1, 4_294_967_294)
+
+      render json: PlayerForm.call(id)
+    rescue OpenDotaClient::Error
+      render json: { error: "Форма игрока временно недоступна" }, status: :service_unavailable
+    end
+
     def insights
       id = params[:account_id].to_i
       return head :bad_request unless id.between?(1, 4_294_967_294)
